@@ -1,79 +1,41 @@
-export type AcademyStage = {
-  id: string;
+export type AcademyPillar = {
   order: string;
   title: string;
-  levels: string;
   summary: string;
-  href: string;
 };
 
 export const academy = {
   title: "GoLinux Academy",
+  role: "Founder & Creator",
+  domain: "academy.golinux.app",
   url: "https://academy.golinux.app",
   startUrl: "https://academy.golinux.app/beginner",
-  levels: 42,
-  stagesCount: 5,
-  tags: [
-    "Alpine Linux",
-    "WebAssembly",
-    "Cloudflare Workers",
-    "R2 & D1",
-    "Custom GLFS",
-    "OAuth",
-  ],
 } as const;
 
-export const academyStages: readonly AcademyStage[] = [
+export const academyMetrics = [
+  { value: "42", label: "Hands-on Levels" },
+  { value: "05", label: "Mastery Stages" },
+  { value: "0", label: "Setup Required" },
+  { value: "Free", label: "Open Access" },
+] as const;
+
+export const academyPillars: readonly AcademyPillar[] = [
   {
-    id: "beginner",
     order: "01",
-    title: "Beginner",
-    levels: "Lvl 01–15",
+    title: "Real Linux, Zero Setup",
     summary:
-      "Navigation, dotfiles, permissions, find, grep, pipes, and stderr redirection.",
-    href: "https://academy.golinux.app/beginner",
+      "Every session runs a real Alpine Linux 3.21 machine inside the browser via WebAssembly — no dual-booting, virtual machines, or risk to the learner's device.",
   },
   {
-    id: "abeginner",
     order: "02",
-    title: "Advanced Beginner",
-    levels: "Lvl 16–29",
+    title: "Practice Over Lectures",
     summary:
-      "Compound find, recursive grep, symlinks, diffs, nano/vi editing, ciphers, and nested archives.",
-    href: "https://academy.golinux.app/abeginner",
+      "Instead of passive tutorials, students explore the filesystem across 42 progressive challenges — using real shell tools, Git, Python, and C to uncover each level's key.",
   },
   {
-    id: "competent",
     order: "03",
-    title: "Competent",
-    levels: "Lvl 30–34",
+    title: "Instant Swaps & Saved Progress",
     summary:
-      "Binary strings, SHA-256 verification, hex dump recovery (xxd), and jq JSON pipelines.",
-    href: "https://academy.golinux.app/competent",
-  },
-  {
-    id: "proficient",
-    order: "04",
-    title: "Proficient",
-    levels: "Lvl 35–38",
-    summary:
-      "Stream surgery with sed, log analytics with awk, and deep Git commit/branch/stash forensics.",
-    href: "https://academy.golinux.app/proficient",
-  },
-  {
-    id: "expert",
-    order: "05",
-    title: "Expert",
-    levels: "Lvl 39–42",
-    summary:
-      "TinyCC & Makefile debugging, Python binary protocol decoding, and a multi-stage capstone.",
-    href: "https://academy.golinux.app/expert",
+      "Verified answers unlock and mount the next level into /root in milliseconds without rebooting, with automatic local persistence and optional OAuth cloud sync.",
   },
 ];
-
-export const academyFacts = [
-  { k: "Runtime", v: "Alpine 3.21 · v86 WASM" },
-  { k: "Level Swaps", v: "In-place GLFS v1 overlays" },
-  { k: "Progression", v: "Private R2 + HMAC cookies" },
-  { k: "Cloud Sync", v: "Optional OAuth + D1" },
-] as const;
