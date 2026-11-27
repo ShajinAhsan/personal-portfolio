@@ -385,7 +385,8 @@ export default function TerminalCard() {
             raw,
             <Row>
               <span className={dim}>
-                usage: open work | about | skills | education | now | contact
+                usage: open academy | work | about | skills | education | now |
+                contact
               </span>
             </Row>,
           );

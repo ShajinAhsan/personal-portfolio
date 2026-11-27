@@ -33,7 +33,7 @@ export default function Header() {
             <span className="sr-only">— back to top</span>
           </a>
           <nav
-            className="hidden md:flex items-center gap-7"
+            className="hidden md:flex items-center gap-5 lg:gap-7"
             aria-label="Primary navigation"
           >
             {navLinks.map((link) => (

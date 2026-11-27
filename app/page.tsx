@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import AnimationPauser from "@/components/AnimationPauser";
 import About from "@/components/About";
+import Academy from "@/components/Academy";
 import Contact from "@/components/Contact";
 import Education from "@/components/Education";
 import Footer from "@/components/Footer";
@@ -28,6 +29,7 @@ export default function Home() {
         <Hero />
         <About />
         <Education />
+        <Academy />
         <Work />
         <Now />
         <Contact />

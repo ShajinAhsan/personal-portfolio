@@ -105,25 +105,6 @@ export const projects: Project[] = [
     secondaryUrl: { label: "Terminal", href: "https://terminal.golinux.app" },
     github: "https://github.com/shajinahsan/golinux",
   },
-  {
-    n: "08",
-    title: "GoLinux Academy",
-    subtitle: "Interactive Linux Wargame • 42 Levels",
-    desc: "An OverTheWire Bandit-style Linux wargame built on top of GoLinux's Alpine 3.21 WebAssembly VM. Features 42 hands-on challenges across 5 mastery stages — swapping per-level GLFS filesystem overlays in-place without rebooting, backed by server-gated R2 packs, HMAC progress cookies, and optional OAuth + D1 cloud sync.",
-    tags: [
-      "Alpine Linux",
-      "WebAssembly",
-      "Cloudflare Workers",
-      "R2 & D1",
-      "Custom GLFS",
-      "OAuth",
-    ],
-    year: "2026",
-    category: "Linux Wargame",
-    status: "live",
-    statusLabel: "Live",
-    liveUrl: "https://academy.golinux.app",
-  },
 ];
 
 export const projectCount = projects.length;

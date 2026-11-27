@@ -41,3 +41,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 demo.html
+
+# local editor & agent config
+.commandcode/
+.claude/
+.cursor/
+.codex/
+.vscode/
+.idea/
+.next-profiles/

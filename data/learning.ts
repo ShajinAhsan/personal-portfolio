@@ -48,7 +48,7 @@ export const learning: LearningNode[] = [
     color: "var(--bd-green)",
     unlocks: [
       { label: "GoLinux", href: "#project-07" },
-      { label: "GoLinux Academy", href: "#project-08" },
+      { label: "GoLinux Academy", href: "#academy" },
     ],
   },
   {

@@ -14,7 +14,7 @@ function GoLinuxPreview() {
   return (
     <div
       data-pause=""
-      className="relative min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7"
+      className="relative min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first"
       aria-hidden="true"
     >
       <div

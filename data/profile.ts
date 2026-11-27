@@ -14,6 +14,7 @@ export const profile = {
 } as const;
 
 export const navLinks = [
+  { label: "Academy", id: "academy" },
   { label: "Work", id: "work" },
   { label: "About", id: "about" },
   { label: "Skills", id: "skills" },

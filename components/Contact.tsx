@@ -24,7 +24,7 @@ export default function Contact() {
         <div className="col-span-12 lg:col-span-5">
           <div className="mb-7">
             <div className="mono text-[11px] tracking-[0.2em] uppercase text-(--text-2)">
-              (06) — Contact
+              (07) — Contact
             </div>
           </div>
           <div className="relative isolate grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-1">

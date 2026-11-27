@@ -5,14 +5,13 @@ import { Suspense } from "react";
 import AttendanceCard from "./AttendanceCard";
 import DashcamCard from "./DashcamCard";
 import DroneCard from "./DroneCard";
-import GoLinuxAcademyCard from "./GoLinuxAcademyCard";
 import GoLinuxCard from "./GoLinuxCard";
 import { GithubIcon } from "./Icons";
 import LineFollowerCard from "./LineFollowerCard";
 import SocketCard from "./SocketCard";
 import WeatherPreview, { WeatherFallback } from "./WeatherPreview";
 
-const QUICK_JUMP_ORDER = ["07", "08", "01", "03", "02", "05", "04", "06"] as const;
+const QUICK_JUMP_ORDER = ["07", "01", "03", "02", "05", "04", "06"] as const;
 
 const STATUS_DOT = {
   live: "bg-[#16C784]",
@@ -104,7 +103,7 @@ export default function Work() {
       <div className="flex flex-wrap items-end justify-between gap-6 mb-10 md:mb-14">
         <div>
           <div className="mono text-[11px] tracking-[0.2em] uppercase text-(--text-2) mb-4">
-            (04) — Selected Work • {projectCount} Projects
+            (05) — Selected Work • {projectCount} Projects
           </div>
           <h2 className="text-[36px] md:text-[60px] font-black tracking-[-0.04em] leading-[0.9]">
             Projects that
@@ -113,8 +112,8 @@ export default function Work() {
           </h2>
         </div>
         <div className="mono text-[12px] leading-normal text-(--text-2) max-w-[32ch]">
-          From my first weather site in 2022 to in-browser Linux VMs, wargames,
-          and gyro drones.
+          From my first weather site in 2022 to an in-browser Linux VM, computer
+          vision, and gyro drones.
           Prototypes, shipped, documented on GitHub{" "}
           <a
             href={profile.github}
@@ -148,7 +147,6 @@ export default function Work() {
       </nav>
 
       <GoLinuxCard project={getProject("07")} />
-      <GoLinuxAcademyCard project={getProject("08")} />
       <WeatherProject />
       <DroneCard project={getProject("03")} />
       <DashcamCard project={getProject("02")} />

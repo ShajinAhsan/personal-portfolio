@@ -11,7 +11,7 @@ export default function Now() {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <div className="mono text-[11px] tracking-[0.2em] uppercase mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="text-(--text-2)">(05) — Now</span>
+            <span className="text-(--text-2)">(06) — Now</span>
             <span
               className="inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[10px]"
               style={{ borderColor: "var(--line)", background: "var(--card)" }}

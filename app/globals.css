@@ -1574,7 +1574,7 @@ body {
   }
 }
 
-/* ── GoLinux Academy demo (GoLinuxAcademyCard) ──
+/* ── GoLinux Academy demo (Academy) ──
    One 12s loop: player locates .cipher.b64 → decodes flag → SHA-256 verifies → GLFS swaps /root.
    Base styles show the solved level state for reduced-motion visitors. */
 .aca-l1 {
