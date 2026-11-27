@@ -11,7 +11,7 @@ export default function Academy() {
       style={{ borderColor: "var(--line)" }}
     >
       <div className="grid grid-cols-12 gap-y-8 md:gap-x-8">
-        <div className="col-span-12 md:col-span-3">
+        <div className="col-span-12 md:col-span-3 min-w-0">
           <div className="md:sticky md:top-23 flex flex-col gap-4">
             <div className="mono text-[11px] tracking-[0.2em] uppercase text-(--text-2)">
               (04) — {academy.title}
@@ -129,7 +129,7 @@ export default function Academy() {
           </dl>
 
           <div className="mt-10">
-            <div className="flex items-center justify-between mono text-[10px] tracking-[0.2em] uppercase text-(--text-2)">
+            <div className="flex flex-wrap items-center justify-between gap-2 mono text-[10px] tracking-[0.2em] uppercase text-(--text-2)">
               <span>How It Teaches</span>
               <span>Real Alpine Linux</span>
             </div>
@@ -141,7 +141,7 @@ export default function Academy() {
               {academyPillars.map((pillar) => (
                 <li
                   key={pillar.order}
-                  className="grid grid-cols-12 items-baseline gap-x-4 gap-y-1.5 py-4"
+                  className="grid grid-cols-12 items-baseline gap-x-3 sm:gap-x-4 gap-y-1.5 py-4"
                   style={{ borderColor: "var(--line)" }}
                 >
                   <span className="col-span-2 sm:col-span-1 mono text-[11px] text-(--bd-green)">

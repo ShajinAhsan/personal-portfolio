@@ -25,16 +25,16 @@ function WeatherProject() {
     <article
       id={`project-${p.n}`}
       aria-labelledby={`project-${p.n}-title`}
-      className="rounded-[28px] border overflow-hidden mb-6 grid md:grid-cols-12 transition-[border-color,box-shadow] duration-300 hover:shadow-[0_18px_48px_-24px_rgba(0,0,0,0.22)] dark:hover:shadow-[0_18px_48px_-24px_rgba(0,0,0,0.65)]"
+      className="rounded-[28px] border overflow-hidden mb-6 grid grid-cols-1 md:grid-cols-12 transition-[border-color,box-shadow] duration-300 hover:shadow-[0_18px_48px_-24px_rgba(0,0,0,0.22)] dark:hover:shadow-[0_18px_48px_-24px_rgba(0,0,0,0.65)]"
       style={{ borderColor: "var(--control-line)", background: "var(--card)" }}
     >
-      <div className="md:col-span-7 p-7 md:p-9 flex flex-col">
-        <div className="flex items-center gap-3">
-          <span className="h-px w-8 bg-current opacity-20" />
+      <div className="min-w-0 md:col-span-7 p-5 sm:p-7 md:p-9 flex flex-col">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <span className="h-px w-5 sm:w-8 bg-current opacity-20 shrink-0" />
           <span className="mono whitespace-nowrap text-[10px] tracking-[0.2em] uppercase text-(--text-2)">
             Live since <time dateTime={p.year}>{p.year}</time>
           </span>
-          <span className="ml-auto inline-flex items-center gap-1.5 mono text-[9px] px-2 py-1 rounded-full bg-[#16C784] text-black">
+          <span className="ml-auto shrink-0 inline-flex items-center gap-1.5 mono text-[9px] px-2 py-1 rounded-full bg-[#16C784] text-black">
             <span className="h-1 w-1 rounded-full bg-black/75 animate-pulse" />{" "}
             LIVE
           </span>

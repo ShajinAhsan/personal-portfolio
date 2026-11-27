@@ -14,27 +14,27 @@ function GoLinuxPreview() {
   return (
     <div
       data-pause=""
-      className="relative min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first"
+      className="relative min-w-0 min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first"
       aria-hidden="true"
     >
       <div
-        className="h-full w-full rounded-[20px] border overflow-hidden relative p-5 flex flex-col justify-between bg-[#161614]"
+        className="h-full w-full min-w-0 rounded-[20px] border overflow-hidden relative p-3.5 sm:p-5 flex flex-col justify-between bg-[#161614]"
         style={{
           borderColor: "var(--screen-line)",
         }}
       >
-        <div className="flex justify-between items-center mono text-[9px] tracking-widest uppercase text-white/70">
-          <span>terminal.golinux.app / hvc0</span>
-          <div className="flex gap-1.5">
+        <div className="flex justify-between items-center gap-2 mono text-[9px] tracking-widest uppercase text-white/70">
+          <span className="min-w-0 truncate">terminal.golinux.app / hvc0</span>
+          <div className="flex gap-1.5 shrink-0">
             <span className="h-2 w-2 rounded-full bg-[#FF5F57]" />
             <span className="h-2 w-2 rounded-full bg-[#FFBD2E]" />
             <span className="h-2 w-2 rounded-full bg-[#28CA42]" />
           </div>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-5 min-w-0">
           {/* Terminal viewport: snapshot wake, C compile via TinyCC, and disk layout */}
-          <div className="relative min-h-[156px] aspect-video lg:aspect-[21/9] overflow-hidden rounded-[12px] border border-[#2A2A26] bg-[#0F0F0E] px-3 py-6 flex flex-col justify-center">
+          <div className="relative min-h-[144px] aspect-video lg:aspect-[21/9] overflow-hidden rounded-[12px] border border-[#2A2A26] bg-[#0F0F0E]">
             <div
               className="absolute inset-0 opacity-[0.07]"
               style={{
@@ -44,7 +44,7 @@ function GoLinuxPreview() {
               }}
             />
 
-            <div className="relative z-10 space-y-1 mono text-[7.5px] sm:text-[8.5px] leading-tight">
+            <div className="absolute inset-x-2.5 top-1/2 -translate-y-1/2 z-10 space-y-1 mono text-[6.5px] sm:text-[8px] leading-tight">
               <div className="glx-l1 text-white/60 truncate">
                 [vm] snapshot restored (9.1 MiB zstd → 128 MB RAM) · 0.7s
               </div>
@@ -72,12 +72,15 @@ function GoLinuxPreview() {
             </div>
 
             <div className="absolute left-2 top-2 flex items-center gap-1 mono text-[7px] text-white/70">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#16C784] animate-pulse" />{" "}
-              ALPINE 3.21 • v86 WASM
+              <span className="h-1.5 w-1.5 rounded-full bg-[#16C784] animate-pulse" />
+              <span>
+                ALPINE<span className="hidden sm:inline"> 3.21</span> • v86
+                <span className="hidden sm:inline"> WASM</span>
+              </span>
             </div>
-            <div className="absolute right-2 top-2 h-3 w-28 mono text-[7px]">
+            <div className="absolute right-2 top-2 h-3 w-24 sm:w-28 mono text-[7px]">
               <span className="glx-st-boot absolute right-0 top-0 whitespace-nowrap text-[#FFBD2E]">
-                ● RESTORING 9.1 MiB
+                ● RESTORING
               </span>
               <span
                 className="glx-st-pack absolute right-0 top-0 whitespace-nowrap"
@@ -86,11 +89,12 @@ function GoLinuxPreview() {
                 ● PAGING .PACK
               </span>
               <span className="glx-st-ready absolute right-0 top-0 whitespace-nowrap text-[#16C784]">
-                ● SHELL READY (&lt;1s)
+                ● READY (&lt;1s)
               </span>
             </div>
             <div className="absolute bottom-2 left-2 mono text-[7px] text-white/70">
-              ZERO BACKEND • OFFLINE PWA
+              ZERO BACKEND
+              <span className="hidden sm:inline"> • OFFLINE PWA</span>
             </div>
             <div className="glx-opfs absolute bottom-2 right-2 mono text-[7px] text-[#16C784]">
               OPFS SYNCED
@@ -99,10 +103,10 @@ function GoLinuxPreview() {
 
           <div className="mt-3 grid grid-cols-5 gap-2">
             {/* Client-side data path: R2 bundles → Service Worker → v86 → OPFS */}
-            <div className="col-span-3 rounded-[8px] bg-[#1E1E1A] border border-[#2A2A26] p-2">
-              <div className="flex justify-between mono text-[7px] text-white/70">
+            <div className="col-span-3 min-w-0 rounded-[8px] bg-[#1E1E1A] border border-[#2A2A26] p-2">
+              <div className="flex justify-between gap-1 mono text-[7px] text-white/70">
                 <span>Data path</span>
-                <span className="inline-flex items-center gap-0.5">
+                <span className="hidden sm:inline-flex items-center gap-0.5">
                   R2 <ArrowRight aria-hidden="true" size={8} /> SW{" "}
                   <ArrowRight aria-hidden="true" size={8} /> v86{" "}
                   <ArrowRight aria-hidden="true" size={8} /> OPFS
@@ -207,14 +211,14 @@ function GoLinuxPreview() {
             </div>
 
             {/* VM resource specs */}
-            <div className="col-span-2 rounded-[8px] bg-[#1E1E1A] border border-[#2A2A26] p-2">
+            <div className="col-span-2 min-w-0 rounded-[8px] bg-[#1E1E1A] border border-[#2A2A26] p-2">
               <div className="mono text-[7px] text-white/70">VM specs</div>
-              <div className="mt-1.5 space-y-1 mono text-[7px] leading-3">
+              <div className="mt-1.5 space-y-1 mono text-[6.5px] sm:text-[7px] leading-3">
                 {SPECS.map((s) => (
-                  <div key={s.label} className="flex justify-between">
+                  <div key={s.label} className="flex justify-between gap-1">
                     <span className="text-white/60">{s.label}</span>
                     <span
-                      className={s.accent ? "text-[#16C784]" : "text-white/85"}
+                      className={`whitespace-nowrap ${s.accent ? "text-[#16C784]" : "text-white/85"}`}
                     >
                       {s.value}
                     </span>
