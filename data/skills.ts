@@ -23,6 +23,7 @@ export const skillGroups: SkillGroup[] = [
       "Tailwind CSS",
       "PostgreSQL",
       "Prisma",
+      "Cloudflare Workers",
     ],
   },
   {
@@ -41,9 +42,11 @@ export const skillGroups: SkillGroup[] = [
     cat: "Systems & Tools",
     icon: Terminal,
     items: [
+      "Alpine Linux",
       "Arch Linux",
       "Debian",
       "Kali Linux",
+      "WebAssembly",
       "Git & GitHub",
       "Cybersecurity",
     ],

@@ -1285,6 +1285,630 @@ body {
   }
 }
 
+/* ── GoLinux VM demo (GoLinuxCard) ──
+   One 10s loop: snapshot restores → .pack bundles page → TinyCC compiles → OPFS syncs.
+   Base styles show the completed shell session for reduced-motion visitors. */
+.glx-l1 {
+  animation: glx-l1 10s linear infinite;
+}
+
+.glx-l2 {
+  animation: glx-l2 10s linear infinite;
+}
+
+.glx-l3 {
+  animation: glx-l3 10s linear infinite;
+}
+
+.glx-l4 {
+  animation: glx-l4 10s linear infinite;
+}
+
+.glx-l5 {
+  animation: glx-l5 10s linear infinite;
+}
+
+.glx-st-boot,
+.glx-st-pack {
+  opacity: 0;
+}
+
+.glx-st-boot {
+  animation: glx-st-boot 10s linear infinite;
+}
+
+.glx-st-pack {
+  animation: glx-st-pack 10s linear infinite;
+}
+
+.glx-st-ready {
+  animation: glx-st-ready 10s linear infinite;
+}
+
+.glx-wire-1,
+.glx-wire-2,
+.glx-wire-3 {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+
+.glx-wire-1 {
+  animation: glx-wire-1 10s linear infinite;
+}
+
+.glx-wire-2 {
+  animation: glx-wire-2 10s linear infinite;
+}
+
+.glx-wire-3 {
+  animation: glx-wire-3 10s linear infinite;
+}
+
+.glx-ram-bar {
+  transform: scaleX(0.78);
+  animation: glx-ram-bar 10s ease-out infinite;
+}
+
+.glx-opfs {
+  animation: glx-opfs 10s linear infinite;
+}
+
+@keyframes glx-l1 {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  7%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes glx-l2 {
+  0%,
+  18% {
+    opacity: 0;
+  }
+  21%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes glx-l3 {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  33%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes glx-l4 {
+  0%,
+  48% {
+    opacity: 0;
+  }
+  51%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes glx-l5 {
+  0%,
+  58% {
+    opacity: 0;
+  }
+  61%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes glx-st-boot {
+  0%,
+  18% {
+    opacity: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes glx-st-pack {
+  0%,
+  19% {
+    opacity: 0;
+  }
+  21%,
+  52% {
+    opacity: 1;
+  }
+  54%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes glx-st-ready {
+  0%,
+  53% {
+    opacity: 0;
+  }
+  55%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes glx-wire-1 {
+  0%,
+  8% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  22%,
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes glx-wire-2 {
+  0%,
+  22% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  38%,
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes glx-wire-3 {
+  0%,
+  58% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  74%,
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes glx-ram-bar {
+  0% {
+    transform: scaleX(0.12);
+  }
+  22% {
+    transform: scaleX(0.55);
+  }
+  56% {
+    transform: scaleX(0.78);
+  }
+  94% {
+    transform: scaleX(0.78);
+  }
+  100% {
+    transform: scaleX(0.12);
+  }
+}
+
+@keyframes glx-opfs {
+  0%,
+  68% {
+    opacity: 0.35;
+  }
+  74%,
+  94% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glx-l1,
+  .glx-l2,
+  .glx-l3,
+  .glx-l4,
+  .glx-l5,
+  .glx-st-boot,
+  .glx-st-pack,
+  .glx-st-ready,
+  .glx-wire-1,
+  .glx-wire-2,
+  .glx-wire-3,
+  .glx-ram-bar,
+  .glx-opfs {
+    animation: none;
+  }
+}
+
+/* ── GoLinux Academy demo (GoLinuxAcademyCard) ──
+   One 12s loop: player locates .cipher.b64 → decodes flag → SHA-256 verifies → GLFS swaps /root.
+   Base styles show the solved level state for reduced-motion visitors. */
+.aca-l1 {
+  animation: aca-l1 12s linear infinite;
+}
+
+.aca-l2 {
+  animation: aca-l2 12s linear infinite;
+}
+
+.aca-l3 {
+  animation: aca-l3 12s linear infinite;
+}
+
+.aca-l4 {
+  animation: aca-l4 12s linear infinite;
+}
+
+.aca-l5 {
+  animation: aca-l5 12s linear infinite;
+}
+
+.aca-flag-wait {
+  opacity: 0;
+  animation: aca-flag-wait 12s linear infinite;
+}
+
+.aca-flag-ok {
+  animation: aca-flag-ok 12s linear infinite;
+}
+
+.aca-st-probe,
+.aca-st-check {
+  opacity: 0;
+}
+
+.aca-st-probe {
+  animation: aca-st-probe 12s linear infinite;
+}
+
+.aca-st-check {
+  animation: aca-st-check 12s linear infinite;
+}
+
+.aca-st-ok {
+  animation: aca-st-ok 12s linear infinite;
+}
+
+.aca-bar-0 {
+  animation: aca-bar-0 12s linear infinite;
+}
+
+.aca-bar-1 {
+  transform: scaleX(0.75);
+  animation: aca-bar-1 12s linear infinite;
+}
+
+.aca-bar-2 {
+  transform: scaleX(0.35);
+  animation: aca-bar-2 12s linear infinite;
+}
+
+.aca-bar-3 {
+  transform: scaleX(0);
+  animation: aca-bar-3 12s linear infinite;
+}
+
+.aca-bar-4 {
+  transform: scaleX(0);
+  animation: aca-bar-4 12s linear infinite;
+}
+
+@keyframes aca-l1 {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  7%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aca-l2 {
+  0%,
+  16% {
+    opacity: 0;
+  }
+  19%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aca-l3 {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  33%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aca-l4 {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  47%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aca-l5 {
+  0%,
+  66% {
+    opacity: 0;
+  }
+  69%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aca-flag-wait {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  62%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aca-flag-ok {
+  0%,
+  61% {
+    opacity: 0;
+  }
+  63%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aca-st-probe {
+  0%,
+  42% {
+    opacity: 1;
+  }
+  44%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aca-st-check {
+  0%,
+  43% {
+    opacity: 0;
+  }
+  45%,
+  62% {
+    opacity: 1;
+  }
+  64%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aca-st-ok {
+  0%,
+  63% {
+    opacity: 0;
+  }
+  65%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes aca-bar-0 {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes aca-bar-1 {
+  0%,
+  56% {
+    transform: scaleX(0.42);
+  }
+  66%,
+  94% {
+    transform: scaleX(0.75);
+  }
+  100% {
+    transform: scaleX(0.42);
+  }
+}
+
+@keyframes aca-bar-2 {
+  0%,
+  72% {
+    transform: scaleX(0);
+  }
+  80%,
+  94% {
+    transform: scaleX(0.35);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes aca-bar-3 {
+  0%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes aca-bar-4 {
+  0%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aca-l1,
+  .aca-l2,
+  .aca-l3,
+  .aca-l4,
+  .aca-l5,
+  .aca-flag-wait,
+  .aca-flag-ok,
+  .aca-st-probe,
+  .aca-st-check,
+  .aca-st-ok,
+  .aca-bar-0,
+  .aca-bar-1,
+  .aca-bar-2,
+  .aca-bar-3,
+  .aca-bar-4 {
+    animation: none;
+  }
+}
+
+/* ── Skills pinout animations (Skills) ── */
+@keyframes sk-plug {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes sk-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sk-led {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.sk-plug {
+  animation: sk-plug 0.35s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+}
+
+.sk-label {
+  animation: sk-in 0.4s ease-out both;
+}
+
+.sk-led {
+  animation: sk-led 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-plug,
+  .sk-label,
+  .sk-led {
+    animation: none;
+  }
+}
+
 @media (max-width: 640px) {
 
   /* 3 fewer drone copies */

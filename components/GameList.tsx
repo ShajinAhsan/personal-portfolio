@@ -34,6 +34,7 @@ export default function GamesList({ games }: { games: readonly string[] }) {
         >
           {open ? "Show less" : `+${hiddenCount} more`}
           <ChevronDown
+            aria-hidden="true"
             size={10}
             className={`transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
           />

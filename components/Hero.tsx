@@ -103,7 +103,7 @@ export default function Hero() {
                 className="h-11.5 px-7 rounded-full border mono text-[12px] tracking-[0.14em] uppercase font-medium inline-flex items-center gap-2 hover:bg-(--bg-2) transition"
                 style={{ borderColor: "var(--line)" }}
               >
-                <Mail size={14} /> Email Me
+                <Mail aria-hidden="true" size={14} /> Email Me
               </a>
             </div>
           </div>

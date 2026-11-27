@@ -5,10 +5,20 @@ import { Suspense } from "react";
 import AttendanceCard from "./AttendanceCard";
 import DashcamCard from "./DashcamCard";
 import DroneCard from "./DroneCard";
+import GoLinuxAcademyCard from "./GoLinuxAcademyCard";
+import GoLinuxCard from "./GoLinuxCard";
 import { GithubIcon } from "./Icons";
 import LineFollowerCard from "./LineFollowerCard";
 import SocketCard from "./SocketCard";
 import WeatherPreview, { WeatherFallback } from "./WeatherPreview";
+
+const QUICK_JUMP_ORDER = ["07", "08", "01", "03", "02", "05", "04", "06"] as const;
+
+const STATUS_DOT = {
+  live: "bg-[#16C784]",
+  wip: "bg-(--bd-red)",
+  prototype: "bg-(--text-3)",
+} as const;
 
 function WeatherProject() {
   const p = getProject("01");
@@ -16,7 +26,7 @@ function WeatherProject() {
     <article
       id={`project-${p.n}`}
       aria-labelledby={`project-${p.n}-title`}
-      className="rounded-[28px] border overflow-hidden mb-6 grid md:grid-cols-12"
+      className="rounded-[28px] border overflow-hidden mb-6 grid md:grid-cols-12 transition-[border-color,box-shadow] duration-300 hover:shadow-[0_18px_48px_-24px_rgba(0,0,0,0.22)] dark:hover:shadow-[0_18px_48px_-24px_rgba(0,0,0,0.65)]"
       style={{ borderColor: "var(--control-line)", background: "var(--card)" }}
     >
       <div className="md:col-span-7 p-7 md:p-9 flex flex-col">
@@ -26,7 +36,7 @@ function WeatherProject() {
             Live since <time dateTime={p.year}>{p.year}</time>
           </span>
           <span className="ml-auto inline-flex items-center gap-1.5 mono text-[9px] px-2 py-1 rounded-full bg-[#16C784] text-black">
-            <span className="h-1 w-1 rounded-full bg-white animate-pulse" />{" "}
+            <span className="h-1 w-1 rounded-full bg-black/75 animate-pulse" />{" "}
             LIVE
           </span>
         </div>
@@ -59,9 +69,9 @@ function WeatherProject() {
               href={p.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-9 px-5 rounded-full bg-(--text) text-(--bg) inline-flex items-center gap-2 whitespace-nowrap mono text-[11px] tracking-wider uppercase"
+              className="h-9 px-5 rounded-full bg-(--text) text-(--bg) hover:opacity-90 transition inline-flex items-center gap-2 whitespace-nowrap mono text-[11px] tracking-wider uppercase"
             >
-              Live Site <ExternalLink size={12} />
+              Live Site <ExternalLink aria-hidden="true" size={12} />
             </a>
           )}
           {p.github && (
@@ -69,7 +79,7 @@ function WeatherProject() {
               href={p.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-9 px-5 rounded-full border inline-flex items-center gap-2 whitespace-nowrap mono text-[11px] tracking-wider uppercase"
+              className="h-9 px-5 rounded-full border hover:bg-(--bg-2) transition inline-flex items-center gap-2 whitespace-nowrap mono text-[11px] tracking-wider uppercase"
               style={{ borderColor: "var(--line)" }}
             >
               <GithubIcon size={12} /> GitHub
@@ -103,7 +113,8 @@ export default function Work() {
           </h2>
         </div>
         <div className="mono text-[12px] leading-normal text-(--text-2) max-w-[32ch]">
-          From my first weather site in 2022 to line-followers and gyro drones.
+          From my first weather site in 2022 to in-browser Linux VMs, wargames,
+          and gyro drones.
           Prototypes, shipped, documented on GitHub{" "}
           <a
             href={profile.github}
@@ -116,6 +127,28 @@ export default function Work() {
         </div>
       </div>
 
+      <nav aria-label="Jump to project" className="mb-8 flex flex-wrap gap-2">
+        {QUICK_JUMP_ORDER.map((n) => {
+          const project = getProject(n);
+          return (
+            <a
+              key={project.n}
+              href={`#project-${project.n}`}
+              className="inline-flex min-h-8 items-center gap-2 rounded-full border px-3 py-1 mono text-[10px] tracking-[0.12em] uppercase text-(--text-2) transition-colors hover:bg-(--bg-2) hover:text-(--text)"
+              style={{ borderColor: "var(--line)", background: "var(--card)" }}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[project.status]}`}
+              />
+              <span>{project.title}</span>
+            </a>
+          );
+        })}
+      </nav>
+
+      <GoLinuxCard project={getProject("07")} />
+      <GoLinuxAcademyCard project={getProject("08")} />
       <WeatherProject />
       <DroneCard project={getProject("03")} />
       <DashcamCard project={getProject("02")} />

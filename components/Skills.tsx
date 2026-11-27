@@ -186,17 +186,6 @@ export default function Skills() {
 
   return (
     <div id="skills" className="min-w-0 lg:col-span-5">
-      <style>{`
-        @media (prefers-reduced-motion: no-preference) {
-          @keyframes sk-plug { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-          @keyframes sk-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
-          @keyframes sk-led { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
-          .sk-plug { animation: sk-plug .35s cubic-bezier(.3,.9,.3,1) both; }
-          .sk-label { animation: sk-in .4s ease-out both; }
-          .sk-led { animation: sk-led 2.4s ease-in-out infinite; }
-        }
-      `}</style>
-
       <h3 className="mono mb-3 text-[11px] uppercase tracking-[0.2em] text-(--text-2)">
         Skills — Pinout
       </h3>
@@ -245,6 +234,7 @@ export default function Skills() {
       {/* Datasheet */}
       <div
         id="skill-panel"
+        data-pause=""
         role="tabpanel"
         tabIndex={0}
         aria-labelledby={`skill-tab-${active}`}

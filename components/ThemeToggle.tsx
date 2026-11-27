@@ -20,10 +20,12 @@ export default function ThemeToggle() {
     >
       <div className="relative h-4 w-4">
         <Sun
+          aria-hidden="true"
           size={16}
           className="absolute inset-0 transition-all opacity-100 rotate-0 scale-100 dark:opacity-0 dark:rotate-90 dark:scale-0"
         />
         <Moon
+          aria-hidden="true"
           size={16}
           className="absolute inset-0 transition-all opacity-0 -rotate-90 scale-0 dark:opacity-100 dark:rotate-0 dark:scale-100"
         />

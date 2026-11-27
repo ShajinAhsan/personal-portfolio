@@ -41,6 +41,17 @@ export const learning: LearningNode[] = [
     unlocks: [{ label: "DSA" }, { label: "OOP" }, { label: "Databases" }],
   },
   {
+    date: "2026",
+    title: "Browser Systems & Edge Engineering",
+    desc: "WebAssembly x86 virtualization, Alpine Linux internals, Service Workers, and Cloudflare Workers/R2/D1.",
+    status: "done",
+    color: "var(--bd-green)",
+    unlocks: [
+      { label: "GoLinux", href: "#project-07" },
+      { label: "GoLinux Academy", href: "#project-08" },
+    ],
+  },
+  {
     date: "Now",
     title: "Drone stabilization",
     desc: "Learning flight dynamics with an MPU6050 gyro and an ESP32.",

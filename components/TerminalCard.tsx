@@ -183,6 +183,12 @@ function run(input: string): ReactNode {
             <span className={dim}>React, Next.js, Tailwind</span>
           </p>
           <p>
+            <span className={green}>systems</span>{" "}
+            <span className={dim}>
+              Alpine Linux, WebAssembly, Cloudflare Workers
+            </span>
+          </p>
+          <p>
             <span className={green}>hardware</span>{" "}
             <span className={dim}>electronics, embedded, IoT</span>
           </p>
@@ -192,10 +198,17 @@ function run(input: string): ReactNode {
     case "projects":
       return (
         <Row>
-          <span className={`${dim} inline-flex items-center gap-1`}>
-            {projectCount} projects <ArrowRight aria-hidden="true" size={12} />
-          </span>
-          <Link href="#work">#work</Link>
+          <p>
+            <span className={`${dim} inline-flex items-center gap-1`}>
+              {projectCount} projects <ArrowRight aria-hidden="true" size={12} />{" "}
+            </span>
+            <Link href="#work">#work</Link>
+          </p>
+          <p className={dim}>
+            featured:{" "}
+            <Link href="https://golinux.app">golinux.app</Link> ·{" "}
+            <Link href="https://academy.golinux.app">academy.golinux.app</Link>
+          </p>
         </Row>
       );
 
@@ -584,7 +597,7 @@ export default function TerminalCard() {
           <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
         </div>
         <div className={`mono flex items-center gap-2 text-[10px] ${dim}`}>
-          <Terminal size={12} />
+          <Terminal aria-hidden="true" size={12} />
           zsh — shajin@me
         </div>
         <div className={`mono w-24 text-right text-[10px] ${dim}`}>

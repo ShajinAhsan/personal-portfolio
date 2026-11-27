@@ -21,6 +21,9 @@ type StatusScreenProps = {
   footer?: ReactNode;
 };
 
+const glow = (color: string) =>
+  `radial-gradient(closest-side, ${color} 0%, ${color} 15%, color-mix(in srgb, ${color} 60%, transparent) 55%, color-mix(in srgb, ${color} 20%, transparent) 78%, transparent 100%)`;
+
 export default function StatusScreen({
   code,
   codeClassName,
@@ -53,14 +56,16 @@ export default function StatusScreen({
             "linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px)",
           backgroundSize: "56px 56px",
           maskImage: "linear-gradient(to bottom, black 0%, transparent 82%)",
+          WebkitMaskImage:
+            "linear-gradient(to bottom, black 0%, transparent 82%)",
         }}
       />
 
       {showGlow && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full opacity-25 blur-3xl dark:opacity-15"
-          style={{ background: "var(--accent-2)" }}
+          className="pointer-events-none absolute -right-44 -top-44 -z-10 h-140 w-140 opacity-[0.22] dark:opacity-[0.14]"
+          style={{ background: glow("var(--accent-2)") }}
         />
       )}
 

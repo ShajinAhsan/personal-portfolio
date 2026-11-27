@@ -64,8 +64,9 @@ export default function About() {
 
                 <p>
                   Outside of development, I enjoy using Linux and exploring
-                  different distributions, including Debian, Ubuntu, Kali, and
-                  Arch. I&apos;m also interested in cybersecurity, DevOps,
+                  different distributions, including Debian, Ubuntu, Kali,
+                  Alpine, and Arch. I&apos;m also interested in cybersecurity,
+                  DevOps,
                   astronomy, and archaeology. In my free time, I usually unwind
                   with
                   <span className="border-b border-(--bd-green)">

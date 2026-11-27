@@ -47,7 +47,7 @@ function Node({ node }: { node: LearningNode }) {
 
       {locked ? (
         <div className="mt-2 mono inline-flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase text-(--text-2)">
-          <Lock size={11} /> locked
+          <Lock aria-hidden="true" size={11} /> locked
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -59,7 +59,7 @@ function Node({ node }: { node: LearningNode }) {
               </>
             ) : (
               <>
-                <Unlock size={11} /> unlocked
+                <Unlock aria-hidden="true" size={11} /> unlocked
               </>
             )}
           </span>
@@ -114,6 +114,7 @@ export default function LearningTree() {
             />
             Earlier unlocks ({earlier.length})
             <ChevronDown
+              aria-hidden="true"
               size={12}
               className="transition-transform group-open:rotate-180 motion-reduce:transition-none"
             />

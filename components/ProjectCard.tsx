@@ -31,7 +31,7 @@ function ProjectStatusBadge({ project: p }: { project: Project }) {
   if (p.status === "live") {
     return (
       <span className="ml-auto inline-flex items-center gap-1.5 mono text-[9px] px-2 py-1 rounded-full bg-[#16C784] text-black">
-        <span className="h-1 w-1 rounded-full bg-white animate-pulse" /> LIVE
+        <span className="h-1 w-1 rounded-full bg-black/75 animate-pulse" /> LIVE
       </span>
     );
   }
@@ -42,39 +42,53 @@ function ProjectStatusBadge({ project: p }: { project: Project }) {
 export function ProjectActions({ project: p }: { project: Project }) {
   return (
     <div className="mt-auto pt-8 flex flex-wrap gap-3">
-      {p.github && (
-        <a
-          href={p.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="h-9 px-5 rounded-full bg-(--text) text-(--bg) inline-flex items-center gap-2 mono text-[10px] tracking-widest uppercase"
-        >
-          <GithubIcon size={12} /> GitHub
-        </a>
-      )}
-
       {p.liveUrl && (
         <a
           href={p.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={
-            p.github
-              ? "h-9 px-5 rounded-full border inline-flex items-center gap-2 mono text-[10px] tracking-widest uppercase"
-              : "h-9 px-5 rounded-full bg-(--text) text-(--bg) inline-flex items-center gap-2 mono text-[10px] tracking-widest uppercase"
-          }
-          style={p.github ? { borderColor: "var(--line)" } : undefined}
+          className="h-9 px-5 rounded-full bg-(--text) text-(--bg) hover:opacity-90 transition inline-flex items-center gap-2 mono text-[10px] tracking-widest uppercase"
         >
-          Live Site <ExternalLink size={12} />
+          Live Site <ExternalLink aria-hidden="true" size={12} />
         </a>
       )}
 
-      <span
-        className="h-9 px-5 rounded-full border inline-flex items-center mono text-[10px] tracking-widest uppercase text-(--text-2)"
-        style={{ borderColor: "var(--control-line)" }}
-      >
-        {p.statusLabel}
-      </span>
+      {p.secondaryUrl && (
+        <a
+          href={p.secondaryUrl.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="h-9 px-5 rounded-full border hover:bg-(--bg-2) transition inline-flex items-center gap-2 mono text-[10px] tracking-widest uppercase"
+          style={{ borderColor: "var(--line)" }}
+        >
+          {p.secondaryUrl.label} <ExternalLink aria-hidden="true" size={12} />
+        </a>
+      )}
+
+      {p.github && (
+        <a
+          href={p.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={
+            p.liveUrl
+              ? "h-9 px-5 rounded-full border hover:bg-(--bg-2) transition inline-flex items-center gap-2 mono text-[10px] tracking-widest uppercase"
+              : "h-9 px-5 rounded-full bg-(--text) text-(--bg) hover:opacity-90 transition inline-flex items-center gap-2 mono text-[10px] tracking-widest uppercase"
+          }
+          style={p.liveUrl ? { borderColor: "var(--line)" } : undefined}
+        >
+          <GithubIcon size={12} /> GitHub
+        </a>
+      )}
+
+      {!p.liveUrl && (
+        <span
+          className="h-9 px-5 rounded-full border inline-flex items-center mono text-[10px] tracking-widest uppercase text-(--text-2)"
+          style={{ borderColor: "var(--control-line)" }}
+        >
+          {p.statusLabel}
+        </span>
+      )}
     </div>
   );
 }
@@ -92,7 +106,7 @@ export default function ProjectCard({
     <article
       id={`project-${p.n}`}
       aria-labelledby={`project-${p.n}-title`}
-      className="group relative rounded-[28px] border overflow-hidden grid md:grid-cols-12 mb-6"
+      className="group relative rounded-[28px] border overflow-hidden grid md:grid-cols-12 mb-6 transition-[border-color,box-shadow] duration-300 hover:shadow-[0_18px_48px_-24px_rgba(0,0,0,0.22)] dark:hover:shadow-[0_18px_48px_-24px_rgba(0,0,0,0.65)]"
       style={{ borderColor: "var(--control-line)", background: "var(--card)" }}
     >
       <div className="md:col-span-5 p-7 md:p-9 flex flex-col">

@@ -12,6 +12,7 @@ export type Project = {
   statusLabel: string;
   github?: string;
   liveUrl?: string;
+  secondaryUrl?: { label: string; href: string };
 };
 
 export const projects: Project[] = [
@@ -82,6 +83,46 @@ export const projects: Project[] = [
     category: "Computer Vision",
     status: "prototype",
     statusLabel: "Prototype",
+  },
+  {
+    n: "07",
+    title: "GoLinux",
+    subtitle: "Browser Linux VM • WebAssembly",
+    desc: "An ultra-lightweight Alpine Linux 3.21 machine running 100% inside a browser tab via v86 WebAssembly and xterm.js. Restores a ~9.1 MiB pre-warmed memory snapshot in under a second, demand-pages a 1 GiB ext4 disk through hybrid Service Worker bundles, and persists files locally in OPFS with zero backend.",
+    tags: [
+      "WebAssembly",
+      "v86",
+      "Alpine Linux",
+      "xterm.js",
+      "Service Worker",
+      "Cloudflare Workers",
+    ],
+    year: "2026",
+    category: "Systems & WASM",
+    status: "live",
+    statusLabel: "Live",
+    liveUrl: "https://golinux.app",
+    secondaryUrl: { label: "Terminal", href: "https://terminal.golinux.app" },
+    github: "https://github.com/shajinahsan/golinux",
+  },
+  {
+    n: "08",
+    title: "GoLinux Academy",
+    subtitle: "Interactive Linux Wargame • 42 Levels",
+    desc: "An OverTheWire Bandit-style Linux wargame built on top of GoLinux's Alpine 3.21 WebAssembly VM. Features 42 hands-on challenges across 5 mastery stages — swapping per-level GLFS filesystem overlays in-place without rebooting, backed by server-gated R2 packs, HMAC progress cookies, and optional OAuth + D1 cloud sync.",
+    tags: [
+      "Alpine Linux",
+      "WebAssembly",
+      "Cloudflare Workers",
+      "R2 & D1",
+      "Custom GLFS",
+      "OAuth",
+    ],
+    year: "2026",
+    category: "Linux Wargame",
+    status: "live",
+    statusLabel: "Live",
+    liveUrl: "https://academy.golinux.app",
   },
 ];
 

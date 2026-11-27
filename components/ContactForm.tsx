@@ -2,7 +2,7 @@
 
 import { sendMessage, type ContactState } from "@/app/actions";
 import { ArrowRight } from "lucide-react";
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
 
 const initialState: ContactState = {
   status: "idle",
@@ -15,12 +15,27 @@ export default function ContactForm() {
     sendMessage,
     initialState,
   );
+  // The action resets the fields on success, so "Send another" only needs to
+  // dismiss the success feedback (and bring focus back to the form).
+  const [dismissed, setDismissed] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const showSuccess = state.status === "success" && !dismissed && !pending;
+
+  function startOver() {
+    setDismissed(true);
+    nameRef.current?.focus();
+  }
 
   return (
     <form
       action={formAction}
+      onSubmit={() => setDismissed(false)}
+      onInput={() => {
+        // Typing a new message also clears the previous success feedback.
+        if (showSuccess) setDismissed(true);
+      }}
       aria-labelledby="contact-form-title"
-      className="rounded-[28px] border p-6 md:p-8 bg-(--card)"
+      className="relative rounded-[28px] border p-6 md:p-8 bg-(--card)"
       style={{ borderColor: "var(--line)" }}
     >
       <div className="flex items-center justify-between mb-8">
@@ -40,6 +55,7 @@ export default function ContactForm() {
             Your Name
           </span>
           <input
+            ref={nameRef}
             id="contact-name"
             name="name"
             defaultValue={state.values.name}
@@ -135,13 +151,18 @@ export default function ContactForm() {
         </div>
         <button
           type="submit"
+          onClick={(event) => {
+            if (!showSuccess) return;
+            event.preventDefault();
+            startOver();
+          }}
           disabled={pending}
           aria-busy={pending}
           className="h-11 px-7 rounded-full bg-(--text) text-(--bg) mono text-[12px] tracking-[0.14em] uppercase font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer transition flex items-center gap-2"
         >
           {pending
             ? "Sending…"
-            : state.status === "success"
+            : showSuccess
               ? "Send another"
               : (
                 <>
@@ -153,7 +174,7 @@ export default function ContactForm() {
       </div>
 
       <div>
-        {state.status === "success" && (
+        {showSuccess && (
           <div
             role="status"
             className="mt-5 rounded-full bg-(--accent-2) text-black px-4 py-2 mono text-[11px] tracking-widest uppercase inline-flex"
@@ -161,7 +182,7 @@ export default function ContactForm() {
             Message sent — I&apos;ll reply to your email soon!
           </div>
         )}
-        {state.status === "error" && (
+        {state.status === "error" && !pending && (
           <div
             id="contact-error"
             role="alert"

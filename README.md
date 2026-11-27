@@ -44,10 +44,10 @@ web/  systems/  embedded/  experiments/
 
 | Section       | What's there                               | The interesting part                                                                                             |
 | ------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| **Hero**      | Name, portrait, a glow behind the headline | The glows are radial gradients with a flat core, not CSS `blur()`. Safari butchers big blurs.                    |
-| **About**     | Bio, skills, hobbies, and a terminal       | The terminal is real. Type into it.                                                                              |
+| **Hero**      | Name, portrait, interactive terminal, glow | The glows are radial gradients with a flat core, not CSS `blur()`. Safari butchers big blurs. The terminal is real. |
+| **About**     | Bio, skills, hobbies                       | Includes an interactive IC pinout skills diagram (`SIP` on narrow cards, `DIP` on wide).                         |
 | **Education** | Academic timeline and a skill tree         | The tree shows what each thing I learned _unlocked_. Older nodes fold away so it never grows taller.             |
-| **Work**      | Six project cards                          | Five of them are hand-built simulations of the actual hardware or software.                                      |
+| **Work**      | Eight project cards                        | Seven of them are hand-built simulations of the actual hardware or software.                                     |
 | **Now**       | What I'm doing this month                  | A full-width drone simulation: a gust shoves it off its hover point, it overshoots, corrects, and locks back on. |
 | **Contact**   | A form that sends real email               | Server Action, validation, honeypot. No form service in the middle.                                              |
 
@@ -55,12 +55,14 @@ The weather card in the Work section shows live Dhaka weather, cached for 10 min
 
 ---
 
-## Six animations, zero animation libraries
+## Eight animations, zero animation libraries
 
 Every moving thing on this site is CSS keyframes or SVG's built-in timing (SMIL). No GSAP, no Framer Motion, no canvas, no JavaScript animation loop.
 
 | Where                      | What you're watching                                                                      | How                                                                              |
 | -------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **GoLinux card**           | Snapshot restores, `.pack` bundles stream from R2 through SW to v86, TinyCC runs, OPFS syncs | One shared 10s CSS loop with SVG wire draws                                      |
+| **GoLinux Academy card**   | Player locates `.cipher.b64`, decodes a secret, SHA-256 verifies, and `/root` swaps live  | One shared 12s CSS loop across a split-pane wargame UI                           |
 | **Drone card**             | A drone tilts in a gust and levels itself while a gyro trace draws and motor bars shift   | One shared 6s CSS loop, so every part stays in sync                              |
 | **Remote Wall Socket**     | ESP32 raises a pin, the relay snaps shut, a bulb lights up                                | CSS keyframes: wires that draw themselves, opacity swaps, a flickering filament  |
 | **Line Following Car**     | A car drives a track while a sensor dot and motor bars track the curves                   | SVG `animateMotion`, with the readouts generated from the track's real curvature |
@@ -74,7 +76,7 @@ All of them respect `prefers-reduced-motion`: visitors who ask for less motion g
 
 ## Try the terminal
 
-Scroll to **About** and let it type itself out. Then it's yours.
+Look right under the **Hero** and let it type itself out. Then it's yours.
 
 ```text
 help          list commands

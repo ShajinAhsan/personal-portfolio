@@ -62,7 +62,7 @@ export default function Contact() {
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border"
                     style={{ borderColor: "var(--line)" }}
                   >
-                    <Mail size={15} />
+                    <Mail aria-hidden="true" size={15} />
                   </div>
                   <div className="min-w-0">
                     <div className="mono text-[10px] tracking-[0.2em] uppercase text-(--text-2)">
@@ -99,7 +99,7 @@ export default function Contact() {
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border"
                     style={{ borderColor: "var(--line)" }}
                   >
-                    <GraduationCap size={16} />
+                    <GraduationCap aria-hidden="true" size={16} />
                   </div>
                   <div className="min-w-0">
                     <div className="mono text-[10px] tracking-[0.2em] uppercase text-(--text-2)">

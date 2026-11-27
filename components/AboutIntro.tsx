@@ -51,7 +51,7 @@ export default function AboutIntro({
         style={{ borderColor: "var(--line)" }}
       >
         <div className="flex items-center gap-2 mono text-[10px] tracking-[0.18em] uppercase text-(--text-2)">
-          <Gamepad2 size={14} /> Plays
+          <Gamepad2 aria-hidden="true" size={14} /> Plays
         </div>
         {extra}
       </div>
