@@ -128,12 +128,13 @@ body {
   animation: drone-motor-r 6s ease-in-out infinite;
 }
 
-.drone-trace {
-  animation: drone-trace 6s linear infinite;
-}
-
-.drone-cursor {
-  animation: drone-cursor 6s linear infinite;
+/* One compositor-only element replaces the old clip-path reveal + `left` cursor
+   (both of which repainted / re-laid-out on the main thread every frame).
+   It covers the trace and slides right; its left border is the scan cursor. */
+.drone-scan {
+  transform: translateX(100%);
+  animation: drone-scan 6s linear infinite;
+  will-change: transform;
 }
 
 .drone-status-gust,
@@ -259,23 +260,13 @@ body {
   }
 }
 
-@keyframes drone-trace {
+@keyframes drone-scan {
   0% {
-    clip-path: inset(0 100% 0 0);
+    transform: translateX(0);
   }
 
   100% {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes drone-cursor {
-  0% {
-    left: 0%;
-  }
-
-  100% {
-    left: 100%;
+    transform: translateX(100%);
   }
 }
 
@@ -332,8 +323,7 @@ body {
   .drone-tilt,
   .drone-motor-l,
   .drone-motor-r,
-  .drone-trace,
-  .drone-cursor,
+  .drone-scan,
   .drone-status-gust,
   .drone-status-fix,
   .drone-status-ok {
@@ -344,7 +334,7 @@ body {
     opacity: 1;
   }
 
-  .drone-cursor {
+  .drone-scan {
     display: none;
   }
 }
@@ -1627,13 +1617,8 @@ body {
 
 @media (max-width: 640px) {
 
-  /* 3 fewer drone copies */
-  .fl-trail {
-    display: none;
-  }
-
-  /* 9 scan lines → 4 */
-  .fl-hline:nth-child(n + 5) {
+  /* 6 scan lines → 3 */
+  .fl-hline:nth-child(n + 4) {
     display: none;
   }
 }

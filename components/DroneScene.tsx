@@ -43,7 +43,8 @@ const MOTORS = [
 
 const FLOOR_X = Array.from({ length: 19 }, (_, i) => 500 + (i - 9) * 130);
 const FLOOR_Y = [1, 2, 3, 4, 5, 6].map((k) => HORIZON + 165 * (k / 6) ** 2);
-const SCAN_LINES = Array.from({ length: 9 }, (_, i) => i);
+// 6 is enough to read as a moving floor; each line is a full-width repaint per frame
+const SCAN_LINES = Array.from({ length: 6 }, (_, i) => i);
 const STREAKS = [
   { y: 70, len: 120 },
   { y: 105, len: 80 },
@@ -482,28 +483,8 @@ export default function DroneScene() {
           </g>
         </g>
 
-        {/* Motion trail */}
-        <g className="fl-trail">
-          {[
-            { delay: "0.12s", opacity: 0.2 },
-            { delay: "0.24s", opacity: 0.12 },
-            { delay: "0.36s", opacity: 0.06 },
-          ].map((g) => (
-            <g
-              key={g.delay}
-              transform={`translate(${ANCHOR.x} ${ANCHOR.y})`}
-              opacity={g.opacity}
-            >
-              <g>
-                <Motion type="translate" values={driftValues} begin={g.delay} />
-                <g>
-                  <Motion type="rotate" values={rollValues} begin={g.delay} />
-                  <use href="#fl-body" />
-                </g>
-              </g>
-            </g>
-          ))}
-        </g>
+        {/* Motion trail intentionally omitted: 3 extra animated drone copies, each with
+            group opacity (forces an offscreen isolation surface per copy, every frame). */}
 
         {/* The drone: gentle hover bob → gust drift → roll */}
         <g transform={`translate(${ANCHOR.x} ${ANCHOR.y})`}>

@@ -1,4 +1,5 @@
 import { now } from "@/data/now";
+import DroneLab3D from "./DroneLab3D";
 import DroneScene from "./DroneScene";
 
 export default function Now() {
@@ -34,11 +35,7 @@ export default function Now() {
         </div>
       </div>
 
-      <div data-pause="" className="relative mt-10 md:mt-14 w-full aspect-4/3 sm:aspect-video lg:aspect-1000/440">
-        <DroneScene />
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-[14%] bg-linear-to-r from-(--bg) to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-[14%] bg-linear-to-l from-(--bg) to-transparent" />
-      </div>
+      <DroneLab3D fallback={<DroneScene />} />
 
       <dl
         className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-6"

@@ -143,8 +143,7 @@ function DronePreview() {
                 </span>
               </div>
               <div className="relative mt-1 h-14 overflow-hidden">
-                <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-white/15" />
-                <div className="drone-trace absolute inset-0">
+                <div className="absolute inset-0">
                   <svg
                     viewBox="0 0 300 80"
                     preserveAspectRatio="none"
@@ -160,10 +159,12 @@ function DronePreview() {
                     />
                   </svg>
                 </div>
+                {/* Reveal mask + scan cursor in one composited layer */}
                 <span
-                  className="drone-cursor absolute inset-y-0 left-0 w-px"
-                  style={{ background: "var(--accent-2)" }}
+                  className="drone-scan absolute inset-0 bg-[#1E1E1A] border-l"
+                  style={{ borderColor: "var(--accent-2)" }}
                 />
+                <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-white/15" />
               </div>
             </div>
 
