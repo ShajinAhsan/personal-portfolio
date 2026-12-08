@@ -182,9 +182,10 @@ const VIEW_PRESETS: Record<
   LabViewPreset,
   { az: number; el: number; dist: number; tx: number; ty: number; tz: number }
 > = {
-  overview: { az: 0.34, el: 0.44, dist: 5.25, tx: 0.04, ty: 0.36, tz: -0.02 },
-  esp32: { az: -0.22, el: 0.56, dist: 2.95, tx: 0.58, ty: 0.12, tz: 0.24 },
-  workstation: { az: 0.24, el: 0.28, dist: 3.35, tx: -0.58, ty: 0.44, tz: -0.14 },
+  // Desktop shifts targetLook left (-1.08) so the full-bleed workbench frames cleanly on the right
+  overview: { az: 0.28, el: 0.39, dist: 5.15, tx: -1.08, ty: 0.34, tz: -0.02 },
+  esp32: { az: -0.22, el: 0.54, dist: 2.85, tx: 0.42, ty: 0.14, tz: 0.24 },
+  workstation: { az: 0.22, el: 0.26, dist: 3.2, tx: -0.78, ty: 0.44, tz: -0.14 },
 };
 
 export function mountHeroLab(
@@ -864,18 +865,24 @@ export function mountHeroLab(
   };
 
   // ── Orbit & Preset Camera State ──
-  let targetAz = VIEW_PRESETS.overview.az;
-  let targetEl = VIEW_PRESETS.overview.el;
-  let targetDist = VIEW_PRESETS.overview.dist;
+  let activePreset: LabViewPreset = "overview";
+  const getResolvedPreset = (preset: LabViewPreset, w: number) => {
+    const p = VIEW_PRESETS[preset];
+    if (preset === "overview" && w < 1024) {
+      // On mobile/tablet, center the workbench horizontally and tuck it cleanly below the hero headline
+      return { az: 0.32, el: 0.44, dist: w < 520 ? 6.4 : 5.6, tx: 0.02, ty: 0.68, tz: 0.04 };
+    }
+    return p;
+  };
+  const initPreset = getResolvedPreset("overview", width);
+  let targetAz = initPreset.az;
+  let targetEl = initPreset.el;
+  let targetDist = initPreset.dist;
   let az = targetAz;
   let el = targetEl;
   let dist = targetDist;
 
-  const targetLook = new Vector3(
-    VIEW_PRESETS.overview.tx,
-    VIEW_PRESETS.overview.ty,
-    VIEW_PRESETS.overview.tz,
-  );
+  const targetLook = new Vector3(initPreset.tx, initPreset.ty, initPreset.tz);
   const currentLook = targetLook.clone();
 
   let hoverNx = 0;
@@ -950,8 +957,16 @@ export function mountHeroLab(
     const r = container.getBoundingClientRect();
     const w = Math.max(r.width, 1);
     const h = Math.max(r.height, 1);
+    const crossedBp = (viewWidth < 1024) !== (w < 1024);
     viewWidth = w;
     viewRect = r;
+    if (crossedBp && activePreset === "overview") {
+      const p = getResolvedPreset("overview", w);
+      targetAz = p.az;
+      targetEl = p.el;
+      targetDist = p.dist;
+      targetLook.set(p.tx, p.ty, p.tz);
+    }
     const q = getQualityProfile(w);
     activeDpr = Math.min(activeDpr, q.dpr, 1.75);
     renderer.setPixelRatio(activeDpr);
@@ -1085,7 +1100,8 @@ export function mountHeroLab(
     const parallaxEl = dragging ? 0 : -hoverNy * 0.05;
     az += (targetAz + parallaxAz - az) * damp;
     el += (targetEl + parallaxEl - el) * damp;
-    const mobileScale = viewWidth < 520 ? 1.18 : 1.0;
+    const mobileScale =
+      activePreset !== "overview" && viewWidth < 520 ? 1.18 : 1.0;
     dist += (targetDist * mobileScale - dist) * damp;
     currentLook.lerp(targetLook, damp);
 
@@ -1139,7 +1155,8 @@ export function mountHeroLab(
       triggerLampSwitch(!lampTargetOn);
     },
     setViewPreset(preset: LabViewPreset) {
-      const p = VIEW_PRESETS[preset];
+      activePreset = preset;
+      const p = getResolvedPreset(preset, viewWidth);
       targetAz = p.az;
       targetEl = p.el;
       targetDist = p.dist;
