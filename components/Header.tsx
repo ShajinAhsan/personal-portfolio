@@ -49,15 +49,6 @@ export default function Header() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div
-            className="hidden lg:flex items-center gap-2 rounded-full border px-3 py-1.5"
-            style={{ borderColor: "var(--line)", background: "var(--card)" }}
-          >
-            <span className="h-2 w-2 rounded-full bg-[#16C784] animate-pulse" />
-            <span className="mono text-[10px] tracking-widest uppercase">
-              Available • CUET
-            </span>
-          </div>
           <a
             href={profile.github}
             target="_blank"
