@@ -182,8 +182,8 @@ const VIEW_PRESETS: Record<
   LabViewPreset,
   { az: number; el: number; dist: number; tx: number; ty: number; tz: number }
 > = {
-  // Desktop shifts targetLook left (-1.08) so the full-bleed workbench frames cleanly on the right
-  overview: { az: 0.28, el: 0.39, dist: 5.15, tx: -1.08, ty: 0.34, tz: -0.02 },
+  // Desktop frames the workbench cleanly in the right half so left typography sits over pure dark studio space
+  overview: { az: 0.24, el: 0.38, dist: 5.4, tx: -1.38, ty: 0.32, tz: -0.02 },
   esp32: { az: -0.22, el: 0.54, dist: 2.85, tx: 0.42, ty: 0.14, tz: 0.24 },
   workstation: { az: 0.22, el: 0.26, dist: 3.2, tx: -0.78, ty: 0.44, tz: -0.14 },
 };
@@ -869,8 +869,8 @@ export function mountHeroLab(
   const getResolvedPreset = (preset: LabViewPreset, w: number) => {
     const p = VIEW_PRESETS[preset];
     if (preset === "overview" && w < 1024) {
-      // On mobile/tablet, center the workbench horizontally and tuck it cleanly below the hero headline
-      return { az: 0.32, el: 0.44, dist: w < 520 ? 6.4 : 5.6, tx: 0.02, ty: 0.68, tz: 0.04 };
+      // On mobile/tablet, place the workbench cleanly in the lower half below the hero copy
+      return { az: 0.3, el: 0.44, dist: w < 520 ? 6.8 : 5.9, tx: 0.02, ty: 1.2, tz: 0.04 };
     }
     return p;
   };

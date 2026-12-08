@@ -1,12 +1,11 @@
 "use client";
 
-import type { HeroLabHandle, LabViewPreset } from "@/lib/three/heroLab";
+import type { HeroLabHandle } from "@/lib/three/heroLab";
 import {
   isWebGLAvailable,
   prefersReducedMotion,
   shouldSkipWebGL,
 } from "@/lib/three/webgl";
-import { Cpu, LampDesk, Monitor, RotateCcw } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -16,20 +15,19 @@ function HeroLabFallback() {
       viewBox="0 0 1280 720"
       preserveAspectRatio="xMidYMid slice"
       role="img"
-      aria-label="Schematic of an engineering workbench with Linux workstation, oscilloscope, ESP32 breadboard, soldering station, and overhanging desk lamp"
+      aria-label="Engineering workbench with Linux workstation, oscilloscope, ESP32 breadboard, soldering station, and overhanging desk lamp"
       className="h-full w-full"
     >
       <defs>
-        <radialGradient id="lab-cone-full" cx="68%" cy="22%" r="55%">
+        <radialGradient id="lab-cone-full" cx="72%" cy="22%" r="52%">
           <stop offset="0%" stopColor="#ffbe76" stopOpacity="0.2" />
           <stop offset="55%" stopColor="#ffbe76" stopOpacity="0.05" />
-          <stop offset="100%" stopColor="#0a0b0a" stopOpacity="0" />
+          <stop offset="100%" stopColor="#080908" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="1280" height="720" fill="#0a0b0a" />
+      <rect width="1280" height="720" fill="#080908" />
       <rect width="1280" height="720" fill="url(#lab-cone-full)" />
-      {/* Right-aligned workbench schematic */}
-      <g transform="translate(520, 120)">
+      <g transform="translate(580, 120)">
         <polygon
           points="56,370 676,370 720,440 16,440"
           fill="#1e1713"
@@ -115,16 +113,6 @@ function HeroLabFallback() {
   );
 }
 
-const PRESET_BUTTONS: ReadonlyArray<{
-  id: LabViewPreset;
-  label: string;
-  icon: "overview" | "esp32" | "workstation";
-}> = [
-  { id: "overview", label: "Bench", icon: "overview" },
-  { id: "esp32", label: "ESP32", icon: "esp32" },
-  { id: "workstation", label: "Linux", icon: "workstation" },
-];
-
 export default function HeroLab3D({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -132,7 +120,6 @@ export default function HeroLab3D({ children }: { children: ReactNode }) {
 
   const [webglReady, setWebglReady] = useState(false);
   const [lampOn, setLampOn] = useState(true);
-  const [preset, setPreset] = useState<LabViewPreset>("overview");
 
   const { resolvedTheme } = useTheme();
 
@@ -197,20 +184,11 @@ export default function HeroLab3D({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const handleToggleLamp = () => {
-    handleRef.current?.toggleLamp();
-  };
-
-  const handleSelectPreset = (next: LabViewPreset) => {
-    setPreset(next);
-    handleRef.current?.setViewPreset(next);
-  };
-
   return (
     <section
       ref={rootRef}
       aria-labelledby="hero-title"
-      className="relative w-full min-h-[calc(100svh-4rem)] overflow-hidden border-b bg-[#0A0B0A] text-[#F5F4EF] select-none"
+      className="relative w-full min-h-[calc(100svh-4rem)] overflow-hidden border-b bg-[#080908] text-[#FAFAFA] select-none"
       style={{ borderColor: "var(--line)" }}
     >
       {/* Full-bleed studio backdrop gradient */}
@@ -219,12 +197,12 @@ export default function HeroLab3D({ children }: { children: ReactNode }) {
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background: lampOn
-            ? "radial-gradient(ellipse 65% 70% at 68% 36%, rgba(255, 190, 118, 0.14), rgba(10, 11, 10, 0.98) 72%)"
-            : "radial-gradient(ellipse 60% 65% at 62% 46%, rgba(22, 199, 132, 0.12), rgba(8, 9, 9, 0.99) 74%)",
+            ? "radial-gradient(ellipse 62% 68% at 72% 36%, rgba(255, 190, 118, 0.14), rgba(8, 9, 8, 0.98) 70%)"
+            : "radial-gradient(ellipse 58% 64% at 68% 46%, rgba(22, 199, 132, 0.12), rgba(7, 8, 8, 0.99) 72%)",
         }}
       />
 
-      {/* Full-screen Interactive 3D Lab Stage */}
+      {/* Full-screen Interactive 3D Lab Stage (drag to orbit, double-click for lamp) */}
       <div className="absolute inset-0 z-0">
         {!webglReady && (
           <div className="absolute inset-0">
@@ -235,20 +213,20 @@ export default function HeroLab3D({ children }: { children: ReactNode }) {
         <div
           ref={hostRef}
           role="img"
-          aria-label="Full-screen interactive 3D hardware and Linux engineering workbench with glowing monitor, oscilloscope, ESP32 breadboard, multimeter, soldering station, and flickering dim desk lamp. Drag anywhere to orbit or toggle the lamp."
+          aria-label="Full-screen interactive 3D hardware and Linux engineering workbench with glowing monitor, oscilloscope, ESP32 breadboard, multimeter, soldering station, and flickering dim desk lamp."
           className={`absolute inset-0 transition-opacity duration-700 ease-out ${
             webglReady ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
         />
       </div>
 
-      {/* Subtle directional contrast scrims (zero box borders, keeps left/top typography crisp) */}
+      {/* Clean high-contrast readability scrims so typography pops effortlessly */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 hidden lg:block"
         style={{
           background:
-            "linear-gradient(90deg, rgba(10, 11, 10, 0.94) 0%, rgba(10, 11, 10, 0.72) 28%, rgba(10, 11, 10, 0.18) 50%, rgba(10, 11, 10, 0) 68%)",
+            "linear-gradient(90deg, rgba(8, 9, 8, 0.98) 0%, rgba(8, 9, 8, 0.92) 30%, rgba(8, 9, 8, 0.45) 48%, rgba(8, 9, 8, 0) 68%)",
         }}
       />
       <div
@@ -256,106 +234,13 @@ export default function HeroLab3D({ children }: { children: ReactNode }) {
         className="pointer-events-none absolute inset-0 z-10 lg:hidden"
         style={{
           background:
-            "linear-gradient(180deg, rgba(10, 11, 10, 0.94) 0%, rgba(10, 11, 10, 0.74) 38%, rgba(10, 11, 10, 0.12) 64%, rgba(10, 11, 10, 0.55) 100%)",
+            "linear-gradient(180deg, rgba(8, 9, 8, 0.99) 0%, rgba(8, 9, 8, 0.96) 46%, rgba(8, 9, 8, 0.48) 62%, rgba(8, 9, 8, 0) 78%)",
         }}
       />
 
-      {/* Foreground Hero Content + Floating Lab HUD (pointer-events-none so open canvas stays draggable!) */}
-      <div className="pointer-events-none relative z-20 mx-auto flex min-h-[calc(100svh-4rem)] max-w-330 flex-col justify-between px-6 lg:px-8 py-7 md:py-10">
-        {/* Top Metadata + Live Lamp Status */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/14 bg-[#121413]/90 px-3.5 py-1.5">
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ background: "#0aa07a" }}
-              />
-              <span className="mono text-[10px] tracking-[0.18em] uppercase text-white/90">
-                Chittagong, BD — 22°21&apos;N
-              </span>
-            </div>
-            <span className="hidden sm:inline mono text-[10px] tracking-[0.18em] uppercase text-white/55">
-              Hardware &amp; Systems Lab / 01
-            </span>
-          </div>
-
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/14 bg-[#121413]/90 px-3 py-1.5">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ background: lampOn ? "#ffbe76" : "#16c784" }}
-            />
-            <span className="mono text-[9.5px] tracking-[0.16em] uppercase text-white/85 whitespace-nowrap">
-              {lampOn ? "Dim Lamp On" : "Night Lab Mode"}
-            </span>
-          </div>
-        </div>
-
-        {/* Hero Typography (left-anchored on desktop, top-anchored on mobile) */}
-        <div className="my-auto pt-8 pb-44 sm:pb-52 lg:py-12 lg:max-w-[520px]">
-          {children}
-        </div>
-
-        {/* Bottom Floating Lab Controls Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
-          <div className="pointer-events-auto flex flex-wrap items-center gap-1 sm:gap-1.5 rounded-2xl sm:rounded-full border border-white/12 bg-[#101211]/92 p-1 sm:p-1.5">
-            <button
-              type="button"
-              onClick={handleToggleLamp}
-              disabled={!webglReady}
-              aria-pressed={lampOn}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 sm:px-3 mono text-[9px] sm:text-[9.5px] tracking-[0.1em] sm:tracking-[0.14em] uppercase transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap"
-              style={{
-                borderColor: lampOn
-                  ? "rgba(255, 190, 118, 0.45)"
-                  : "rgba(255, 255, 255, 0.14)",
-                background: lampOn
-                  ? "rgba(255, 190, 118, 0.16)"
-                  : "rgba(255, 255, 255, 0.04)",
-                color: lampOn ? "#ffcf94" : "rgba(255, 255, 255, 0.8)",
-              }}
-            >
-              <LampDesk aria-hidden="true" size={12} />
-              Lamp: {lampOn ? "On" : "Off"}
-            </button>
-
-            {PRESET_BUTTONS.map((btn) => {
-              const active = preset === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  onClick={() => handleSelectPreset(btn.id)}
-                  disabled={!webglReady}
-                  aria-pressed={active}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 mono text-[9.5px] tracking-[0.12em] uppercase transition-colors cursor-pointer disabled:opacity-40"
-                  style={{
-                    borderColor: active
-                      ? "rgba(22, 199, 132, 0.48)"
-                      : "transparent",
-                    background: active
-                      ? "rgba(22, 199, 132, 0.16)"
-                      : "transparent",
-                    color: active ? "#6ee7b7" : "rgba(255, 255, 255, 0.72)",
-                  }}
-                >
-                  {btn.icon === "overview" && (
-                    <RotateCcw aria-hidden="true" size={11} />
-                  )}
-                  {btn.icon === "esp32" && <Cpu aria-hidden="true" size={11} />}
-                  {btn.icon === "workstation" && (
-                    <Monitor aria-hidden="true" size={11} />
-                  )}
-                  {btn.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <span className="hidden md:inline rounded-full border border-white/10 bg-[#101211]/85 px-3 py-1.5 mono text-[9px] tracking-[0.16em] uppercase text-white/55">
-            Drag anywhere to orbit · Double-click lamp
-          </span>
-        </div>
+      {/* Clean Foreground Typography (zero pills, zero clutter, full-canvas drag intact) */}
+      <div className="pointer-events-none relative z-20 mx-auto flex min-h-[calc(100svh-4rem)] max-w-330 items-start lg:items-center px-6 lg:px-8 pt-14 pb-64 sm:pt-16 sm:pb-72 lg:py-16">
+        <div className="max-w-[490px]">{children}</div>
       </div>
     </section>
   );
