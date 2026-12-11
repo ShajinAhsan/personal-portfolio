@@ -178,12 +178,34 @@ function mergeStaticByMaterial(
   return merged;
 }
 
+// Creative infinite camera keyframes cycled slowly on desktop (~38s per full seamless loop).
+// Every keyframe keeps `tx` shifted left so left-side hero typography stays razor-sharp.
+const DESKTOP_TOUR: ReadonlyArray<{
+  az: number;
+  el: number;
+  dist: number;
+  tx: number;
+  ty: number;
+  tz: number;
+}> = [
+  // 0: Balanced architectural 3/4 establishing view
+  { az: 0.24, el: 0.38, dist: 5.4, tx: -1.38, ty: 0.32, tz: -0.02 },
+  // 1: Low glide toward the glowing Alpine Linux monitor & mechanical keyboard
+  { az: 0.44, el: 0.25, dist: 4.85, tx: -1.32, ty: 0.42, tz: -0.1 },
+  // 2: High industrial overhead sweep across ESD mat, jumper wires & tools
+  { az: 0.06, el: 0.56, dist: 5.3, tx: -1.24, ty: 0.22, tz: 0.06 },
+  // 3: Intimate right-side angle gazing across oscilloscope, ESP32 & glowing iron
+  { az: -0.32, el: 0.34, dist: 4.75, tx: -1.06, ty: 0.26, tz: 0.14 },
+];
+
+const TOUR_SEGMENT_SEC = 9.5; // 4 * 9.5s = 38s unhurried full loop
+
 const VIEW_PRESETS: Record<
   LabViewPreset,
   { az: number; el: number; dist: number; tx: number; ty: number; tz: number }
 > = {
   // Desktop frames the workbench cleanly in the right half so left typography sits over pure dark studio space
-  overview: { az: 0.24, el: 0.38, dist: 5.4, tx: -1.38, ty: 0.32, tz: -0.02 },
+  overview: DESKTOP_TOUR[0],
   esp32: { az: -0.22, el: 0.54, dist: 2.85, tx: 0.42, ty: 0.14, tz: 0.24 },
   workstation: { az: 0.22, el: 0.26, dist: 3.2, tx: -0.78, ty: 0.44, tz: -0.14 },
 };
@@ -238,8 +260,9 @@ export function mountHeroLab(
   const breadboardTex = track(createBreadboardTexture(aniso));
   const pcbTex = track(createPcbTexture(aniso));
   const meterLcdTex = track(createMultimeterLcdTexture(aniso));
-  const monitorScreen = track(createMonitorScreenTexture(aniso));
-  const scopeScreen = track(createScopeScreenTexture(aniso));
+  const lowPower = quality.tier === "low";
+  const monitorScreen = track(createMonitorScreenTexture(aniso, lowPower));
+  const scopeScreen = track(createScopeScreenTexture(aniso, lowPower));
 
   // ── Shared PBR Materials ──
   const woodMat = track(
@@ -892,6 +915,10 @@ export function mountHeroLab(
   let dragStartY = 0;
   let dragBaseAz = 0;
   let dragBaseEl = 0;
+  // Smoothly pauses autonomous camera drift during manual drag, resumes gently after idle
+  let manualHoldTimer = 0;
+  let tourTime = 0;
+  const tourLook = new Vector3();
 
   let viewWidth = width;
   let viewRect = container.getBoundingClientRect();
@@ -900,6 +927,9 @@ export function mountHeroLab(
   const onPointerDown = (e: PointerEvent) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     dragging = true;
+    manualHoldTimer = 5.5;
+    targetAz = az;
+    targetEl = el;
     dragStartX = e.clientX;
     dragStartY = e.clientY;
     dragBaseAz = targetAz;
@@ -928,6 +958,7 @@ export function mountHeroLab(
   const onPointerUp = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
+    manualHoldTimer = 5.5;
     if (dom.hasPointerCapture(e.pointerId)) {
       dom.releasePointerCapture(e.pointerId);
     }
@@ -992,7 +1023,10 @@ export function mountHeroLab(
   dom.addEventListener("webglcontextlost", onContextLost);
   dom.addEventListener("webglcontextrestored", onContextRestored);
 
-  const targetFrameMs = 1000 / quality.maxFps;
+  // Cap FPS strictly to stay lightweight (30fps low, 48fps mid, 60fps high)
+  const capFps =
+    quality.tier === "low" ? 30 : quality.tier === "mid" ? 48 : 60;
+  const targetFrameMs = 1000 / capFps;
   const minFrameMs = targetFrameMs - 2;
   let perfSampleCount = 0;
   let perfTimeAccum = 0;
@@ -1082,28 +1116,69 @@ export function mountHeroLab(
     scene.environmentIntensity = (darkMode ? 0.32 : 0.44) + lampPower * 0.42;
     aoUniforms.uOpacity.value = 0.28 + lampPower * 0.22;
 
-    // Subtle screen flicker & ESP32 UART LED activity
-    const txBlink = Math.sin(elapsed * 14.0) > 0.25 ? 1.0 : 0.25;
-    espLed.scale.setScalar(0.75 + txBlink * 0.35);
-    mpuLed.scale.setScalar(0.85 + Math.sin(elapsed * 5.0) * 0.2);
-    monitorGlow.intensity = 1.15 + Math.sin(elapsed * 3.4) * 0.12 + (1 - lampPower) * 0.45;
+    // Calm ESP32 UART LED pulse & gentle screen ambient breathing
+    const txBlink = 0.5 + 0.5 * Math.sin(elapsed * 2.6);
+    espLed.scale.setScalar(0.8 + txBlink * 0.28);
+    mpuLed.scale.setScalar(0.88 + Math.sin(elapsed * 1.4) * 0.14);
+    monitorGlow.intensity = 1.15 + Math.sin(elapsed * 1.2) * 0.08 + (1 - lampPower) * 0.45;
     scopeGlow.intensity = 0.65 + (1 - lampPower) * 0.35;
-    ironTipMat.emissiveIntensity = 0.72 + Math.sin(elapsed * 2.2) * 0.16;
+    ironTipMat.emissiveIntensity = 0.72 + Math.sin(elapsed * 1.1) * 0.12;
 
-    // Update live procedural displays (internally throttled to 4Hz / 12Hz)
+    // Update live procedural displays (internally throttled to 0.8-1.2Hz / 2.5-4Hz)
     monitorScreen.update(elapsed);
     scopeScreen.update(elapsed);
 
+    // Slow infinite multi-angle camera tour (pauses cleanly while dragging, resumes after idle)
+    if (!dragging && manualHoldTimer > 0) {
+      manualHoldTimer = Math.max(0, manualHoldTimer - dt);
+    }
+
+    let desiredAz = targetAz;
+    let desiredEl = targetEl;
+    let desiredDist = targetDist;
+    tourLook.copy(targetLook);
+
+    if (activePreset === "overview" && !dragging && manualHoldTimer <= 0) {
+      tourTime += dt;
+      if (viewWidth >= 1024) {
+        const total = DESKTOP_TOUR.length;
+        const pos = (tourTime / TOUR_SEGMENT_SEC) % total;
+        const idx0 = Math.floor(pos);
+        const idx1 = (idx0 + 1) % total;
+        const frac = pos - idx0;
+        // Cosine ease-in-out for buttery zero-jerk transitions between angles
+        const ease = 0.5 - 0.5 * Math.cos(frac * Math.PI);
+        const a = DESKTOP_TOUR[idx0];
+        const b = DESKTOP_TOUR[idx1];
+        desiredAz = a.az + (b.az - a.az) * ease;
+        desiredEl = a.el + (b.el - a.el) * ease;
+        desiredDist = a.dist + (b.dist - a.dist) * ease;
+        tourLook.set(
+          a.tx + (b.tx - a.tx) * ease,
+          a.ty + (b.ty - a.ty) * ease,
+          a.tz + (b.tz - a.tz) * ease,
+        );
+      } else {
+        // Mobile/tablet: slow hypnotic horizontal sway + gentle vertical breathing below text
+        const base = getResolvedPreset("overview", viewWidth);
+        const w1 = tourTime * 0.16;
+        desiredAz = base.az + Math.sin(w1) * 0.34;
+        desiredEl = base.el + Math.cos(w1 * 0.72) * 0.08;
+        desiredDist = base.dist + Math.sin(w1 * 0.5) * 0.35;
+        tourLook.set(base.tx, base.ty, base.tz);
+      }
+    }
+
     // Smooth camera orbit + subtle pointer parallax
-    const damp = 1 - Math.exp(-dt * 6.0);
-    const parallaxAz = dragging ? 0 : hoverNx * 0.1;
-    const parallaxEl = dragging ? 0 : -hoverNy * 0.05;
-    az += (targetAz + parallaxAz - az) * damp;
-    el += (targetEl + parallaxEl - el) * damp;
+    const damp = 1 - Math.exp(-dt * (dragging ? 8.5 : 2.2));
+    const parallaxAz = dragging ? 0 : hoverNx * 0.07;
+    const parallaxEl = dragging ? 0 : -hoverNy * 0.04;
+    az += (desiredAz + parallaxAz - az) * damp;
+    el += (desiredEl + parallaxEl - el) * damp;
     const mobileScale =
       activePreset !== "overview" && viewWidth < 520 ? 1.18 : 1.0;
-    dist += (targetDist * mobileScale - dist) * damp;
-    currentLook.lerp(targetLook, damp);
+    dist += (desiredDist * mobileScale - dist) * damp;
+    currentLook.lerp(tourLook, damp);
 
     const cosEl = Math.cos(el);
     camera.position.set(
