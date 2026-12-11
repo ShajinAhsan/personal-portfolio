@@ -1,6 +1,6 @@
 import { academy, academyMetrics, academyPillars } from "@/data/academy";
 import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
+import TuxShellScene from "./TuxShellScene";
 
 export default function Academy() {
   return (
@@ -93,15 +93,9 @@ export default function Academy() {
                 className="relative rounded-[24px] border p-1.5 bg-(--card)"
                 style={{ borderColor: "var(--line)" }}
               >
-                <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#121210]">
-                  <Image
-                    src="/tux-shell.jpg"
-                    alt="Minimal editorial illustration of the Linux penguin holding a command-line shell"
-                    fill
-                    sizes="(min-width: 1024px) 340px, (min-width: 640px) 300px, 260px"
-                    className="object-cover"
-                  />
-                  <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5 dark:ring-white/10 rounded-[inherit]" />
+                <div className="relative">
+                  <TuxShellScene />
+                  <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5 dark:ring-white/10 rounded-[18px]" />
                 </div>
               </div>
               <figcaption className="mt-2.5 flex items-center justify-between px-1 mono text-[9px] tracking-[0.16em] uppercase text-(--text-2)">
