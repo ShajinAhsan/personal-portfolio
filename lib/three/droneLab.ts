@@ -14,6 +14,7 @@ import {
   LineSegments,
   Mesh,
   MeshBasicMaterial,
+  NormalBlending,
   PerspectiveCamera,
   PlaneGeometry,
   RingGeometry,
@@ -183,7 +184,7 @@ export function mountDroneLab(
   const camera = new PerspectiveCamera(35, width / height, 0.1, 45);
 
   // Bake lightweight procedural studio IBL environment map once (~3ms)
-  const envRt = createStudioEnvMap(renderer);
+  let envRt = createStudioEnvMap(renderer);
   scene.environment = envRt.texture;
 
   const disposables: Array<{ dispose: () => void }> = [];
@@ -483,7 +484,7 @@ export function mountDroneLab(
       transparent: true,
       opacity: 0,
       depthWrite: false,
-      blending: currentTheme > 0.5 ? AdditiveBlending : undefined,
+      blending: currentTheme > 0.5 ? AdditiveBlending : NormalBlending,
     }),
   );
   scene.add(new LineSegments(streakGeom, streakMat));
@@ -594,9 +595,14 @@ export function mountDroneLab(
   const onContextLost = (e: Event) => {
     e.preventDefault();
     contextLost = true;
+    stopLoop();
   };
   const onContextRestored = () => {
+    if (disposed) return;
     contextLost = false;
+    envRt.dispose();
+    envRt = createStudioEnvMap(renderer);
+    scene.environment = envRt.texture;
     if (active && ready) startLoop();
   };
   dom.addEventListener("webglcontextlost", onContextLost);
@@ -669,6 +675,10 @@ export function mountDroneLab(
       (darkTheme.rimIntensity - lightTheme.rimIntensity) * t;
 
     streakMat.color.lerpColors(lightTheme.windColor, darkTheme.windColor, t);
+    const nextStreakBlending = t > 0.5 ? AdditiveBlending : NormalBlending;
+    if (streakMat.blending !== nextStreakBlending) {
+      streakMat.blending = nextStreakBlending;
+    }
     attRingMat.color.lerpColors(lightTheme.attRing, darkTheme.attRing, t);
 
     drone.applyTheme(

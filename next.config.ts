@@ -1,12 +1,27 @@
 import type { NextConfig } from "next";
 
-const devOrigin = process.env.DEV_ORIGIN?.trim() ?? "192.168.68.102";
+const devOrigin = process.env.DEV_ORIGIN?.trim();
+const isDev = process.env.NODE_ENV === "development";
+
+const cspHeader = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  `connect-src 'self' https://vitals.vercel-insights.com${isDev ? " ws: wss:" : ""}`,
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  allowedDevOrigins: [devOrigin],
+  ...(devOrigin ? { allowedDevOrigins: [devOrigin] } : {}),
   async headers() {
     return [
       {
@@ -21,8 +36,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value:
-              "base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+            value: cspHeader,
           },
         ],
       },

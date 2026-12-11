@@ -417,7 +417,9 @@ export function buildRealisticDrone(
     [0.17, 0.22],
   ];
   const standoffGeom = track(new CylinderGeometry(0.02, 0.02, 0.17, Math.min(seg, 12)));
-  const standoffMesh = new InstancedMesh(standoffGeom, brassMat, standoffCoords.length);
+  const standoffMesh = track(
+    new InstancedMesh(standoffGeom, brassMat, standoffCoords.length),
+  );
   const dummy = new Object3D();
   for (let i = 0; i < standoffCoords.length; i++) {
     const [sx, sz] = standoffCoords[i];
@@ -665,11 +667,11 @@ export function buildRealisticDrone(
   const locknutGeom = track(new CylinderGeometry(0.022, 0.032, 0.044, 6)); // Hex M5 flange nut!
   const wireGeom = track(new CylinderGeometry(0.013, 0.013, armLen * 0.72, 6));
 
-  const motorBaseInst = new InstancedMesh(motorBaseGeom, anodizedDarkMat, 4);
-  const statorInst = new InstancedMesh(statorGeom, copperMat, 4);
-  const bellInst = new InstancedMesh(bellGeom, anodizedDarkMat, 4);
-  const crownInst = new InstancedMesh(crownRingGeom, anodizedTitaniumMat, 4);
-  const locknutInst = new InstancedMesh(locknutGeom, anodizedTitaniumMat, 4);
+  const motorBaseInst = track(new InstancedMesh(motorBaseGeom, anodizedDarkMat, 4));
+  const statorInst = track(new InstancedMesh(statorGeom, copperMat, 4));
+  const bellInst = track(new InstancedMesh(bellGeom, anodizedDarkMat, 4));
+  const crownInst = track(new InstancedMesh(crownRingGeom, anodizedTitaniumMat, 4));
+  const locknutInst = track(new InstancedMesh(locknutGeom, anodizedTitaniumMat, 4));
 
   // Instanced M3 titanium hex bolts (4 top deck + 4 bottom deck + 4x2 arm mount bolts = 16 bolts in 1 draw call!)
   const boltMatrices: Matrix4[] = [];
@@ -845,7 +847,9 @@ export function buildRealisticDrone(
 
   // Add instanced M3 hex bolts
   const boltGeom = track(new CylinderGeometry(0.013, 0.013, 0.01, 6));
-  const boltInst = new InstancedMesh(boltGeom, anodizedTitaniumMat, boltMatrices.length);
+  const boltInst = track(
+    new InstancedMesh(boltGeom, anodizedTitaniumMat, boltMatrices.length),
+  );
   for (let i = 0; i < boltMatrices.length; i++) {
     boltInst.setMatrixAt(i, boltMatrices[i]);
   }

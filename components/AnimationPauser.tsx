@@ -40,19 +40,30 @@ export default function AnimationPauser() {
       observer.observe(el);
     };
 
-    const scan = (root: ParentNode) => {
-      root.querySelectorAll("[data-pause]").forEach(register);
+    const unregister = (el: Element) => {
+      if (!(el instanceof HTMLElement) || el.isConnected || !elements.has(el)) {
+        return;
+      }
+      observer.unobserve(el);
+      elements.delete(el);
+    };
+
+    const scan = (root: ParentNode, fn: (el: Element) => void) => {
+      root.querySelectorAll("[data-pause]").forEach(fn);
       if (root instanceof Element && root.matches("[data-pause]")) {
-        register(root);
+        fn(root);
       }
     };
 
-    scan(document);
+    scan(document, register);
 
     const mutations = new MutationObserver((records) => {
       for (const record of records) {
+        for (const node of record.removedNodes) {
+          if (node instanceof Element) scan(node, unregister);
+        }
         for (const node of record.addedNodes) {
-          if (node instanceof Element) scan(node);
+          if (node instanceof Element) scan(node, register);
         }
       }
     });
@@ -67,6 +78,7 @@ export default function AnimationPauser() {
       observer.disconnect();
       mutations.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      elements.clear();
     };
   }, []);
 

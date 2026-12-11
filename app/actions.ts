@@ -16,11 +16,12 @@ export type ContactState = {
 const EMPTY = { name: "", email: "", message: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_EMAIL_MAX = 3;
 const RATE_LIMIT_WINDOW = "15 m";
 
 type ContactLimiters = {
   ip: Ratelimit;
-  email: Ratelimit;
+  ipEmail: Ratelimit;
 };
 
 let limiters: ContactLimiters | null = null;
@@ -32,11 +33,18 @@ function field(formData: FormData, key: string) {
 }
 
 function clientIp(requestHeaders: Headers) {
-  return (
-    requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    requestHeaders.get("x-real-ip") ??
-    "unknown"
-  );
+  const candidates = [
+    requestHeaders.get("x-vercel-forwarded-for")?.split(",")[0],
+    requestHeaders.get("x-real-ip"),
+    requestHeaders.get("x-forwarded-for")?.split(",")[0],
+  ];
+
+  for (const candidate of candidates) {
+    const trimmed = candidate?.trim();
+    if (trimmed) return trimmed;
+  }
+
+  return "unknown";
 }
 
 function retryAfter(reset: number) {
@@ -46,8 +54,8 @@ function retryAfter(reset: number) {
 function getLimiters() {
   if (limiters) return limiters;
 
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
 
   if (!url || !token) return null;
 
@@ -58,10 +66,10 @@ function getLimiters() {
       limiter: Ratelimit.slidingWindow(RATE_LIMIT_MAX, RATE_LIMIT_WINDOW),
       prefix: "contact:ip",
     }),
-    email: new Ratelimit({
+    ipEmail: new Ratelimit({
       redis,
-      limiter: Ratelimit.slidingWindow(RATE_LIMIT_MAX, RATE_LIMIT_WINDOW),
-      prefix: "contact:email",
+      limiter: Ratelimit.slidingWindow(RATE_LIMIT_EMAIL_MAX, RATE_LIMIT_WINDOW),
+      prefix: "contact:ip-email",
     }),
   };
   return limiters;
@@ -81,11 +89,11 @@ async function checkRateLimit(ip: string, email: string) {
     return { allowed: true as const };
   }
 
-  const [ipResult, emailResult] = await Promise.all([
+  const [ipResult, ipEmailResult] = await Promise.all([
     configuredLimiters.ip.limit(ip),
-    configuredLimiters.email.limit(email.toLowerCase()),
+    configuredLimiters.ipEmail.limit(`${ip}:${email.toLowerCase()}`),
   ]);
-  const blockedResult = [ipResult, emailResult].find(
+  const blockedResult = [ipResult, ipEmailResult].find(
     (result) => !result.success,
   );
 
@@ -166,7 +174,7 @@ export async function sendMessage(
     };
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
     console.error("[contact] RESEND_API_KEY is not set");
     return {
@@ -178,9 +186,10 @@ export async function sendMessage(
     };
   }
 
-  const to = process.env.CONTACT_TO_EMAIL ?? "hello@shajin.me";
+  const to = process.env.CONTACT_TO_EMAIL?.trim() || "hello@shajin.me";
   const from =
-    process.env.CONTACT_FROM_EMAIL ?? "Portfolio <onboarding@resend.dev>";
+    process.env.CONTACT_FROM_EMAIL?.trim() ||
+    "Portfolio <onboarding@resend.dev>";
   const safeName = values.name.replace(/[\r\n]+/g, " ");
 
   try {

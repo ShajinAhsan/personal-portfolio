@@ -241,7 +241,7 @@ export function mountHeroLab(
   const scene = new Scene();
   const camera = new PerspectiveCamera(34, width / height, 0.1, 35);
 
-  const envRt = createStudioEnvMap(renderer);
+  let envRt = createStudioEnvMap(renderer);
   scene.environment = envRt.texture;
   scene.environmentIntensity = 0.55;
 
@@ -444,7 +444,7 @@ export function mountHeroLab(
   const KEY_COLS = 13;
   const KEY_ROWS = 4;
   const keyCount = KEY_COLS * KEY_ROWS;
-  const keyInst = new InstancedMesh(keyGeom, keyMat, keyCount);
+  const keyInst = track(new InstancedMesh(keyGeom, keyMat, keyCount));
   const dummy = new Object3D();
   const darkKeyCol = new Color(0x272928);
   const modKeyCol = new Color(0x3a3d3b);
@@ -509,7 +509,7 @@ export function mountHeroLab(
 
   // Oscilloscope rotary knobs & BNC jacks (instanced!)
   const knobGeom = track(new CylinderGeometry(0.034, 0.038, 0.04, 10));
-  const knobInst = new InstancedMesh(knobGeom, brushedAluMat, 7);
+  const knobInst = track(new InstancedMesh(knobGeom, brushedAluMat, 7));
   const knobPositions: Array<[number, number, number, number]> = [
     [0.24, 0.46, 0.245, 1.0],
     [0.39, 0.46, 0.245, 1.0],
@@ -565,7 +565,7 @@ export function mountHeroLab(
 
   // Instanced Gold GPIO Header Pins (26 pins in 1 draw call!)
   const pinGeom = track(new BoxGeometry(0.009, 0.032, 0.009));
-  const pinInst = new InstancedMesh(pinGeom, brassMat, 26);
+  const pinInst = track(new InstancedMesh(pinGeom, brassMat, 26));
   let pIdx = 0;
   for (let i = 0; i < 10; i++) {
     const px = -0.3 + i * 0.032;
@@ -1015,18 +1015,22 @@ export function mountHeroLab(
   const onContextLost = (e: Event) => {
     e.preventDefault();
     contextLost = true;
+    stopLoop();
   };
   const onContextRestored = () => {
+    if (disposed) return;
     contextLost = false;
+    envRt.dispose();
+    envRt = createStudioEnvMap(renderer);
+    scene.environment = envRt.texture;
     if (active && ready) startLoop();
   };
   dom.addEventListener("webglcontextlost", onContextLost);
   dom.addEventListener("webglcontextrestored", onContextRestored);
 
-  // Cap FPS strictly to stay lightweight (30fps low, 48fps mid, 60fps high)
-  const capFps =
-    quality.tier === "low" ? 30 : quality.tier === "mid" ? 48 : 60;
-  const targetFrameMs = 1000 / capFps;
+  // Cap FPS to VSync divisors (30fps low, 60fps mid/high) so 60Hz displays don't
+  // drop every other frame or trip the DPR governor on false frame-time inflation
+  const targetFrameMs = 1000 / quality.maxFps;
   const minFrameMs = targetFrameMs - 2;
   let perfSampleCount = 0;
   let perfTimeAccum = 0;
