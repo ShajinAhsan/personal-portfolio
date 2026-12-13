@@ -1,63 +1,30 @@
 # shajin.me
 
-Personal portfolio of **Shajin Ahsan Shuvo** — CSE student at CUET working across Linux systems, web software, and embedded hardware.
+Source code for my personal portfolio — **Shajin Ahsan Shuvo**, CSE student at CUET working across Linux systems, web software, and embedded hardware.
 
-**Live:** [shajin.me](https://shajin.me)
+**Live site:** [shajin.me](https://shajin.me)
 
-## Stack
+## What's Inside
 
-- **Framework:** Next.js 16 (App Router, Turbopack, Cache Components) & React 19
-- **Styling:** Tailwind CSS v4 & `next-themes`
-- **3D & Motion:** Three.js (lazy-loaded WebGL scenes with SVG fallbacks), CSS keyframes, and SMIL
-- **Backend:** Next.js Server Actions, Resend (email), Upstash Redis (rate limiting), OpenWeather API
+- **3D Engineering Workbench** — Procedural Three.js desk scene with live displays and a flickering desk lamp, with an SVG fallback for reduced motion or low-power devices.
+- **3D Drone PID Lab** — Interactive 6-DOF quadcopter stabilization simulation with wind gusts, live telemetry, and toggleable IMU axes.
+- **GoLinux Academy** — Overview of [academy.golinux.app](https://academy.golinux.app), featuring an animated Tux SVG scene.
+- **Selected Work** — Seven project cards pairing write-ups with interactive simulations and live cached Dhaka weather.
+- **Direct Contact** — Server Action contact form backed by Resend and Upstash rate limiting.
 
-## Highlights
+## Built With
 
-- **3D Engineering Workbench Hero** — Procedural Three.js desk scene with animated displays and dim tungsten lamp, falling back cleanly to SVG when WebGL or motion is reduced.
-- **3D Drone PID Lab** — Real-time 6-DOF quadcopter stabilization simulation with live telemetry HUD, wind gusts, and toggleable IMU axes.
-- **GoLinux Academy & Work** — Editorial overview of [GoLinux Academy](https://academy.golinux.app) with an animated Tux SVG scene, plus 7 project cards with custom simulations and cached live Dhaka weather.
-- **Performance & SEO** — Offscreen animation pausing, static 3D mesh batching, Schema.org JSON-LD `@graph`, `sitemap.xml`, `robots.txt`, web manifest, and `/llms.txt`.
+Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Three.js · Vercel
 
-## Run Locally
+## Links
 
-Requires Node.js `>= 20.9.0`.
+- Website: [shajin.me](https://shajin.me)
+- GoLinux: [golinux.app](https://golinux.app)
+- GoLinux Academy: [academy.golinux.app](https://academy.golinux.app)
+- GitHub: [@shajinahsan](https://github.com/shajinahsan)
+- LinkedIn: [shajinahsan](https://www.linkedin.com/in/shajinahsan)
+- Email: [hello@shajin.me](mailto:hello@shajin.me)
 
-```bash
-git clone https://github.com/ShajinAhsan/personal-portfolio.git
-cd personal-portfolio
-npm install
-cp .env.example .env.local
-npm run dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000).
-
-## Scripts
-
-```bash
-npm run dev        # Start local dev server
-npm run build      # Create production build
-npm run start      # Serve production build
-npm run lint       # Run ESLint
-npm run typecheck  # Run TypeScript check
-npm run check      # Run typecheck, lint, and build
-```
-
-## Environment Variables
-
-All variables are optional for local development (the site still runs without them; email, rate limiting, and live weather degrade gracefully).
-
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, sitemap, and robots (defaults to `https://shajin.me`) |
-| `RESEND_API_KEY` | Enables the contact form via Resend |
-| `CONTACT_TO_EMAIL` | Destination email for contact submissions |
-| `CONTACT_FROM_EMAIL` | Sender address for Resend |
-| `OPENWEATHER_API_KEY` | Live Dhaka weather card (cached for 10 min) |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Contact form rate limiting |
-| `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` | Optional search engine verification tags |
-| `DEV_ORIGIN` | Optional LAN origin for `next dev` |
-
-## License
-
-Feel free to read the code and learn from it. The name, portrait, copy, and project write-ups are personal — please don't ship them as your own.
+© Shajin Ahsan Shuvo. Source is public for reference — please don't copy personal content, assets, or identity as your own.
