@@ -3,6 +3,13 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
+import {
+  serializedJsonLd,
+  siteDefaultTitle,
+  siteDescription,
+  siteKeywords,
+  siteName,
+} from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -26,43 +33,54 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const siteDescription =
-  "Portfolio of Shajin Ahsan Shuvo, a CSE student at CUET working across MERN web development, Linux systems, and hardware.";
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+const bingVerification = process.env.BING_SITE_VERIFICATION?.trim();
 
-const personJsonLd = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Shajin Ahsan Shuvo",
-  url: siteUrl,
-  image: `${siteUrl}/portrait.webp`,
-  description: siteDescription,
-  jobTitle: "Computer Science and Engineering Student",
-  affiliation: {
-    "@type": "CollegeOrUniversity",
-    name: "Chittagong University of Engineering & Technology",
-  },
-  sameAs: [
-    "https://github.com/shajinahsan",
-    "https://www.linkedin.com/in/shajinahsan",
-    "https://twitter.com/shajinahsan",
-    "https://www.facebook.com/shajinahsans",
-  ],
-}).replace(/</g, "\\u003c");
+const verification: Metadata["verification"] =
+  googleVerification || bingVerification
+    ? {
+        ...(googleVerification ? { google: googleVerification } : {}),
+        ...(bingVerification
+          ? { other: { "msvalidate.01": bingVerification } }
+          : {}),
+      }
+    : undefined;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: siteName,
   title: {
-    default: "Shajin Ahsan Shuvo",
-    template: "%s | Shajin Ahsan Shuvo",
+    default: siteDefaultTitle,
+    template: `%s | ${siteName}`,
   },
   description: siteDescription,
-  authors: [{ name: "Shajin Ahsan Shuvo", url: siteUrl }],
-  creator: "Shajin Ahsan Shuvo",
+  keywords: [...siteKeywords],
+  category: "technology",
+  authors: [{ name: siteName, url: siteUrl }],
+  creator: siteName,
+  publisher: siteName,
+  referrer: "origin-when-cross-origin",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  ...(verification ? { verification } : {}),
   openGraph: {
-    title: "Shajin Ahsan Shuvo",
+    title: siteDefaultTitle,
     siteName: "shajin.me",
-    description:
-      "MERN web dev, Linux systems and hands-on hardware. Portfolio of Shajin Ahsan Shuvo.",
+    description: siteDescription,
     type: "website",
     url: siteUrl,
     locale: "en_US",
@@ -72,18 +90,22 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: "image/jpeg",
-        alt: "Shajin Ahsan Shuvo",
+        alt: "Shajin Ahsan Shuvo — CSE Student, Linux Systems & Hardware Builder",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shajin Ahsan Shuvo — CSE Student & Builder",
-    description:
-      "MERN web dev, Linux systems and hands-on hardware. Portfolio of Shajin Ahsan Shuvo.",
+    title: siteDefaultTitle,
+    description: siteDescription,
     creator: "@shajinahsan",
     site: "@shajinahsan",
-    images: ["/og-image.jpg"],
+    images: [
+      {
+        url: "/og-image.jpg",
+        alt: "Shajin Ahsan Shuvo — CSE Student, Linux Systems & Hardware Builder",
+      },
+    ],
   },
 };
 
@@ -109,7 +131,7 @@ export default function RootLayout({
       <body className="antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: personJsonLd }}
+          dangerouslySetInnerHTML={{ __html: serializedJsonLd }}
         />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}

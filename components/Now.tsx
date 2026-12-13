@@ -6,6 +6,7 @@ export default function Now() {
   return (
     <section
       id="now"
+      aria-labelledby="now-title"
       className="mx-auto max-w-330 px-6 lg:px-8 py-14 md:py-24 border-t"
       style={{ borderColor: "var(--line)" }}
     >
@@ -24,7 +25,10 @@ export default function Now() {
               Currently • {now.label}
             </span>
           </div>
-          <h2 className="text-[36px] md:text-[60px] font-black tracking-[-0.04em] leading-[0.9]">
+          <h2
+            id="now-title"
+            className="text-[36px] md:text-[60px] font-black tracking-[-0.04em] leading-[0.9]"
+          >
             {now.heading[0]}
             <br />
             {now.heading[1]}

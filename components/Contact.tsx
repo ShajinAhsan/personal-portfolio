@@ -17,6 +17,7 @@ export default function Contact() {
   return (
     <section
       id="contact"
+      aria-labelledby="contact-title"
       className="mx-auto max-w-330 px-6 lg:px-8 py-14 md:py-20 border-t"
       style={{ borderColor: "var(--line)" }}
     >
@@ -38,7 +39,10 @@ export default function Contact() {
               className="pointer-events-none absolute -z-10 left-[35%] top-[48%] h-45 w-60 -translate-x-1/2 -translate-y-1/2 opacity-[0.035] sm:left-[22%]"
               style={{ background: glow("var(--bd-red)") }}
             />
-            <h2 className="relative text-[42px] font-black leading-[0.86] tracking-[-0.05em] md:text-[58px]">
+            <h2
+              id="contact-title"
+              className="relative text-[42px] font-black leading-[0.86] tracking-[-0.05em] md:text-[58px]"
+            >
               Bring the
               <br />
               <span className="text-(--bd-green)">spark.</span>
@@ -132,7 +136,7 @@ export default function Contact() {
             <div className="flex min-w-0 items-center gap-3">
               <Image
                 src={profile.portrait}
-                alt=""
+                alt={`Portrait of ${profile.name}`}
                 width={80}
                 height={80}
                 className="h-12 w-12 shrink-0 rounded-full object-cover"
@@ -147,7 +151,7 @@ export default function Contact() {
             <a
               href={profile.github}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer me"
               className="group flex min-h-6 shrink-0 items-center gap-1.5 mono text-[10px] tracking-[0.12em] uppercase text-(--text-2) transition-colors hover:text-(--text)"
             >
               <GithubIcon size={13} />
@@ -172,7 +176,7 @@ export default function Contact() {
                   key={link.label}
                   href={link.href}
                   target={external ? "_blank" : undefined}
-                  rel={external ? "noopener noreferrer" : undefined}
+                  rel={external ? "noopener noreferrer me" : undefined}
                   className="rounded-full border h-10.5 flex items-center justify-between px-4 bg-(--card) hover:bg-(--bg-2) transition"
                   style={{ borderColor: "var(--line)" }}
                 >

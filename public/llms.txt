@@ -1,0 +1,33 @@
+# Shajin Ahsan Shuvo
+
+> Personal portfolio of Shajin Ahsan Shuvo (shajin.me), a Computer Science and Engineering undergraduate at CUET (Chittagong University of Engineering & Technology), systems builder, and founder of GoLinux and GoLinux Academy.
+
+## About
+
+- **Name**: Shajin Ahsan Shuvo
+- **Location**: Chittagong, Bangladesh (from Madarganj, Jamalpur)
+- **Education**: B.Sc. in Computer Science and Engineering, CUET (2026–Present); Higher Secondary Science, BAF Shaheen College Kurmitola (2024–2025)
+- **Focus Areas**: Linux systems, WebAssembly virtualization, full-stack web software (TypeScript, Next.js, React, Node.js, Cloudflare Workers), C/C++, Python, computer vision, and embedded hardware (ESP32, Arduino, MPU6050 flight stabilization)
+
+## Flagship Platforms
+
+- [GoLinux Academy](https://academy.golinux.app): Founder & Creator. Interactive, zero-setup Linux education platform running real Alpine Linux 3.21 in the browser via WebAssembly across 42 hands-on levels.
+- [GoLinux](https://golinux.app): Ultra-lightweight browser Alpine Linux 3.21 VM powered by v86 WebAssembly, xterm.js, Service Worker demand-paged `.pack` bundles, and OPFS local persistence (<1s snapshot boot, zero backend).
+
+## Selected Projects
+
+- **GoLinux** (2026, Live): Browser Linux VM in WebAssembly ([golinux.app](https://golinux.app), [terminal.golinux.app](https://terminal.golinux.app), [GitHub](https://github.com/shajinahsan/golinux))
+- **Weather App** (2022, Live): Live weather dashboard built with React, Tailwind CSS, Weather API, and Firebase ([shajin-weather.web.app](https://shajin-weather.web.app), [GitHub](https://github.com/shajinahsan/shajin-weather))
+- **Drone with MPU6050** (2026, WIP): Quadcopter PID stabilization prototype using MPU6050 6-DOF gyro and ESP32
+- **Tesla Dashcam Insight** (2026, Prototype): Python + OpenCV video analysis tool for lane changes, near-misses, and automated clip extraction
+- **Face Attendance Logger** (2026, Prototype): Real-time 128-D face embedding attendance pipeline with OpenCV and SQLite/PostgreSQL
+- **Remote Wall Socket** (2024, Prototype): ESP32 / ESP-01 WiFi relay-controlled wall socket for home automation
+- **Line Following Car** (2023, Prototype): PID-tuned autonomous Arduino Nano car with 5-channel IR sensor array
+
+## Links & Contact
+
+- Website: https://shajin.me
+- GitHub: https://github.com/shajinahsan
+- LinkedIn: https://www.linkedin.com/in/shajinahsan
+- X / Twitter: https://twitter.com/shajinahsan
+- Email: hello@shajin.me

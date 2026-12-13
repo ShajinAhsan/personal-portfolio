@@ -70,7 +70,7 @@ export default function Academy() {
                 <a
                   href={academy.url}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer me"
                   className="h-10 px-6 rounded-full bg-(--text) text-(--bg) hover:opacity-90 transition inline-flex items-center gap-2 mono text-[11px] tracking-[0.14em] uppercase"
                 >
                   Visit GoLinux Academy{" "}

@@ -100,6 +100,7 @@ export default function Work() {
   return (
     <section
       id="work"
+      aria-labelledby="work-title"
       className="mx-auto max-w-330 px-6 lg:px-8 py-14 md:py-24 border-t"
       style={{ borderColor: "var(--line)" }}
     >
@@ -108,7 +109,10 @@ export default function Work() {
           <div className="mono text-[11px] tracking-[0.2em] uppercase text-(--text-2) mb-4">
             (05) — Selected Work • {projectCount} Projects
           </div>
-          <h2 className="text-[36px] md:text-[60px] font-black tracking-[-0.04em] leading-[0.9]">
+          <h2
+            id="work-title"
+            className="text-[36px] md:text-[60px] font-black tracking-[-0.04em] leading-[0.9]"
+          >
             Projects that
             <br />
             taught me to build.

@@ -4,6 +4,7 @@ export default function Education() {
   return (
     <section
       id="education"
+      aria-labelledby="education-title"
       className="mx-auto max-w-330 px-6 lg:px-8 py-14 md:py-20 border-t"
       style={{ borderColor: "var(--line)" }}
     >

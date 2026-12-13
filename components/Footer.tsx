@@ -93,7 +93,7 @@ export default function Footer() {
                   key={label}
                   href={href}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer me"
                   className="group flex min-h-6 items-center gap-1.5 text-[15px] text-(--text-2) transition-colors hover:text-(--text)"
                 >
                   {label}

@@ -52,7 +52,7 @@ export default function Header() {
           <a
             href={profile.github}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener noreferrer me"
             className="h-11 w-11 rounded-full border flex items-center justify-center hover:scale-105 transition-transform motion-reduce:transition-none motion-reduce:hover:scale-100 cursor-pointer"
             style={{ borderColor: "var(--line)", background: "var(--card)" }}
             aria-label="GitHub"

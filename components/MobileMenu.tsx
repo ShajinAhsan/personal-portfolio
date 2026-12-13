@@ -108,7 +108,7 @@ export default function MobileMenu() {
           <a
             href={profile.github}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener noreferrer me"
             className="mono text-[12px] underline break-all hover:opacity-60 transition-opacity motion-reduce:transition-none"
           >
             github/{profile.githubHandle}

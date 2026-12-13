@@ -7,6 +7,7 @@ export default function About() {
   return (
     <section
       id="about"
+      aria-labelledby="about-title"
       className="mx-auto max-w-330 px-6 lg:px-8 py-14 md:py-20 border-t"
       style={{ borderColor: "var(--line)" }}
     >
@@ -31,7 +32,10 @@ export default function About() {
         <div className="col-span-12 md:col-span-9">
           <div className="grid lg:grid-cols-12 gap-10">
             <div className="lg:col-span-7">
-              <h2 className="text-[30px] md:text-[42px] font-bold tracking-[-0.03em] leading-[0.95] max-w-[22ch]">
+              <h2
+                id="about-title"
+                className="text-[30px] md:text-[42px] font-bold tracking-[-0.03em] leading-[0.95] max-w-[22ch]"
+              >
                 A CSE student learning by building, experimenting, and
                 exploring.
               </h2>
