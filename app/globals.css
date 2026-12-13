@@ -47,10 +47,6 @@ html {
   scroll-margin-top: 72px;
 }
 
-* {
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-}
-
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -70,6 +66,7 @@ html {
 }
 
 body {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--text);
 }
@@ -1222,9 +1219,85 @@ body {
   animation: fl-prop 0.4s linear infinite;
 }
 
-/* Set by AnimationPauser: freezes CSS animations while offscreen/hidden */
-[data-paused="true"] * {
+/* Set by AnimationPauser: freezes CSS animations & releases compositor hints while offscreen/hidden.
+   Scoped to animated classes instead of `*` so style recalc rejects non-animated nodes in O(1). */
+[data-paused="true"]:is(.animate-pulse, .animate-ping, .animate-spin),
+[data-paused="true"] :is(
+  .animate-pulse,
+  .animate-ping,
+  .animate-spin,
+  .drone-tilt,
+  .drone-motor-l,
+  .drone-motor-r,
+  .drone-scan,
+  .drone-status-gust,
+  .drone-status-fix,
+  .drone-status-ok,
+  .socket-wire-in,
+  .socket-wire-load,
+  .socket-on,
+  .socket-off,
+  .socket-glow,
+  .socket-blink,
+  .socket-hi,
+  .socket-lo,
+  .socket-tx,
+  .linecar-marker,
+  .linecar-motor-l,
+  .linecar-motor-r,
+  .att-bar,
+  .att-scan-0,
+  .att-scan-1,
+  .att-scan-2,
+  .att-scan-3,
+  .att-scan-4,
+  .att-scan-5,
+  .att-res-0,
+  .att-res-1,
+  .att-res-2,
+  .att-res-3,
+  .att-res-4,
+  .att-res-5,
+  .fl-hline,
+  .fl-prop,
+  .glx-l1,
+  .glx-l2,
+  .glx-l3,
+  .glx-l4,
+  .glx-l5,
+  .glx-st-boot,
+  .glx-st-pack,
+  .glx-st-ready,
+  .glx-wire-1,
+  .glx-wire-2,
+  .glx-wire-3,
+  .glx-ram-bar,
+  .glx-opfs,
+  .sk-plug,
+  .sk-label,
+  .sk-led,
+  .tux-travel,
+  .tux-crouch,
+  .tux-waddle,
+  .tux-foot-l,
+  .tux-foot-r,
+  .tux-wing-l,
+  .tux-wing-r,
+  .tux-eyes,
+  .tux-paw-l,
+  .tux-paw-r,
+  .tux-term,
+  .tux-shadow-tux,
+  .tux-shadow-term,
+  .tux-dust-l,
+  .tux-dust-r,
+  .tux-cursor,
+  .tux-react-drop,
+  .tux-react-pick,
+  .tux-prompt-glow
+) {
   animation-play-state: paused !important;
+  will-change: auto !important;
 }
 
 @keyframes fl-hline {

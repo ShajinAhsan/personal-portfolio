@@ -2,9 +2,11 @@
 
 import { profile } from "@/data/profile";
 import { projectCount } from "@/data/projects";
+import { triggerThemeTransition } from "@/lib/themeTransition";
 import { ArrowDown, ArrowRight, ArrowUp, Terminal } from "lucide-react";
 import { useTheme } from "next-themes";
 import {
+  memo,
   useCallback,
   useEffect,
   useRef,
@@ -45,6 +47,20 @@ const INFO = [
   ["stack", "C/C++ · React · Systems · IoT"],
   ["status", "available"],
 ];
+
+const HELP_ROWS: ReadonlyArray<readonly [string, string]> = [
+  ["about", "who I am, in two lines"],
+  ["neofetch", "system summary"],
+  ["skills", "what I work with"],
+  ["projects", "jump to my work"],
+  ["contact", "ways to reach me"],
+  ["git log", "recent history"],
+  ["open <section>", "jump to a section"],
+  ["theme", "switch light / dark"],
+  ["clear", "wipe the screen"],
+];
+
+const LS_DIRS = ["web/", "systems/", "embedded/", "experiments/"] as const;
 
 const dim = "text-(--text-2)";
 const green = "text-(--bd-green)";
@@ -108,17 +124,7 @@ function run(input: string): ReactNode {
     case "help":
       return (
         <dl className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-4">
-          {[
-            ["about", "who I am, in two lines"],
-            ["neofetch", "system summary"],
-            ["skills", "what I work with"],
-            ["projects", "jump to my work"],
-            ["contact", "ways to reach me"],
-            ["git log", "recent history"],
-            ["open <section>", "jump to a section"],
-            ["theme", "switch light / dark"],
-            ["clear", "wipe the screen"],
-          ].map(([c, d]) => (
+          {HELP_ROWS.map(([c, d]) => (
             <div key={c} className="contents">
               <dt className={green}>{c}</dt>
               <dd className={dim}>{d}</dd>
@@ -153,7 +159,7 @@ function run(input: string): ReactNode {
     case "ls":
       return (
         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 pl-0.5">
-          {["web/", "systems/", "embedded/", "experiments/"].map((d) => (
+          {LS_DIRS.map((d) => (
             <span key={d} className={green}>
               {d}
             </span>
@@ -329,6 +335,22 @@ function Prompt() {
   return <span className={`${green} whitespace-nowrap`}>shajin@me ~ %</span>;
 }
 
+const EntryList = memo(function EntryList({ entries }: { entries: Entry[] }) {
+  return (
+    <>
+      {entries.map((en) => (
+        <div key={en.id}>
+          <div className="flex flex-wrap gap-x-1">
+            <Prompt />
+            <span>{en.cmd}</span>
+          </div>
+          {en.out}
+        </div>
+      ))}
+    </>
+  );
+});
+
 export default function TerminalCard() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [line, setLine] = useState("");
@@ -424,6 +446,7 @@ export default function TerminalCard() {
 
       if (commandName === "theme") {
         const next = resolvedTheme === "dark" ? "light" : "dark";
+        triggerThemeTransition();
         setTheme(next);
         push(
           raw,
@@ -483,7 +506,14 @@ export default function TerminalCard() {
 
     const runId = ++introRunRef.current;
     let alive = true;
-    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    let sleepTimer: ReturnType<typeof setTimeout> | null = null;
+    const sleep = (ms: number) =>
+      new Promise<void>((resolve) => {
+        sleepTimer = setTimeout(() => {
+          sleepTimer = null;
+          resolve();
+        }, ms);
+      });
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -518,14 +548,15 @@ export default function TerminalCard() {
 
     return () => {
       alive = false;
+      if (sleepTimer !== null) clearTimeout(sleepTimer);
     };
   }, [introStarted, push]);
 
-  // Keep the newest output in view without scrolling the page itself.
+  // Keep the newest output in view without forcing layout on every keystroke.
   useEffect(() => {
     const el = bodyRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [entries, line]);
+  }, [entries]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (busy) return;
@@ -555,10 +586,21 @@ export default function TerminalCard() {
       }
     } else if (e.key === "Tab") {
       const q = line.toLowerCase();
-      const hits = q ? COMMANDS.filter((c) => c.startsWith(q)) : [];
-      if (hits.length === 1) {
-        e.preventDefault();
-        setLine(hits[0]);
+      if (q) {
+        let match: string | null = null;
+        for (let i = 0; i < COMMANDS.length; i++) {
+          if (COMMANDS[i].startsWith(q)) {
+            if (match !== null) {
+              match = null;
+              break;
+            }
+            match = COMMANDS[i];
+          }
+        }
+        if (match !== null) {
+          e.preventDefault();
+          setLine(match);
+        }
       }
     } else if (e.ctrlKey && e.key.toLowerCase() === "l") {
       e.preventDefault();
@@ -616,15 +658,7 @@ export default function TerminalCard() {
           }}
           className="mono h-75 cursor-text space-y-1.5 overflow-y-auto p-4 text-[11px] leading-relaxed has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[-2px] has-[:focus-visible]:outline-(--accent) sm:h-85 sm:text-xs lg:h-95 lg:p-6 lg:text-[13px]"
         >
-          {entries.map((en) => (
-            <div key={en.id}>
-              <div className="flex flex-wrap gap-x-1">
-                <Prompt />
-                <span>{en.cmd}</span>
-              </div>
-              {en.out}
-            </div>
-          ))}
+          <EntryList entries={entries} />
 
           {/* live prompt */}
           <div className="relative flex flex-wrap items-center gap-x-1">

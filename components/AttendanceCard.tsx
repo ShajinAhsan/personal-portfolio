@@ -42,10 +42,35 @@ const CHALLENGES = [
 const bracket = (x: number, y: number, w: number, h: number, l = 4) =>
   `M${x} ${y + l} V${y} H${x + l} M${x + w - l} ${y} H${x + w} V${y + l} M${x + w} ${y + h - l} V${y + h} H${x + w - l} M${x + l} ${y + h} H${x} V${y + h - l}`;
 
+const PEOPLE_RENDER = PEOPLE.map((p) => {
+  const bx = p.x - p.r * 1.4;
+  const by = p.y - p.r * 1.55;
+  const known = Boolean(p.id);
+  const label = known
+    ? `${p.id} · ${p.score}${p.updated ? " ↻" : ""}`
+    : "UNKNOWN";
+  return {
+    ...p,
+    bx,
+    by,
+    d: bracket(bx, by, p.r * 2.8, p.r * 3.1),
+    color: known ? "#16C784" : "#FF5F57",
+    label,
+    labelWidth: label.length * 2.9 + 4,
+  };
+});
+
+const EMBEDDING_BARS = Array.from({ length: 16 }, (_, i) => ({
+  index: i,
+  duration: `${3 + (i % 5) * 0.7}s`,
+  delay: `${-(i * 0.9)}s`,
+}));
+
 function AttendancePreview() {
   return (
-    <div data-pause=""
-      className="relative min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first"
+    <div
+      data-pause=""
+      className="relative min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first [contain:layout_style_paint]"
       aria-hidden="true"
     >
       <div
@@ -113,72 +138,62 @@ function AttendancePreview() {
                 </g>
               ))}
 
-              {PEOPLE.map((p, i) => {
-                const bx = p.x - p.r * 1.4;
-                const by = p.y - p.r * 1.55;
-                const d = bracket(bx, by, p.r * 2.8, p.r * 3.1);
-                const known = Boolean(p.id);
-                const color = known ? "#16C784" : "#FF5F57";
-                const label = known
-                  ? `${p.id} · ${p.score}${p.updated ? " ↻" : ""}`
-                  : "UNKNOWN";
-                return (
-                  <g key={i}>
-                    <g className={`att-scan-${i}`}>
-                      <path
-                        d={d}
-                        fill="none"
-                        stroke="#FFBD2E"
-                        strokeWidth="1.2"
-                        strokeLinecap="round"
-                      />
-                      <rect
-                        x={bx}
-                        y={by - 8}
-                        width="28"
-                        height="6.5"
-                        rx="1.5"
-                        fill="#FFBD2E"
-                      />
-                      <text
-                        x={bx + 2}
-                        y={by - 3.3}
-                        className="mono"
-                        fontSize="4.6"
-                        fill="#0F0F0E"
-                      >
-                        SCANNING…
-                      </text>
-                    </g>
-                    <g className={`att-res-${i}`}>
-                      <path
-                        d={d}
-                        fill="none"
-                        stroke={color}
-                        strokeWidth="1.2"
-                        strokeLinecap="round"
-                      />
-                      <rect
-                        x={bx}
-                        y={by - 8}
-                        width={label.length * 2.9 + 4}
-                        height="6.5"
-                        rx="1.5"
-                        fill={color}
-                      />
-                      <text
-                        x={bx + 2}
-                        y={by - 3.3}
-                        className="mono"
-                        fontSize="4.6"
-                        fill="#0F0F0E"
-                      >
-                        {label}
-                      </text>
-                    </g>
+              {PEOPLE_RENDER.map((p, i) => (
+                <g key={i}>
+                  <g className={`att-scan-${i}`}>
+                    <path
+                      d={p.d}
+                      fill="none"
+                      stroke="#FFBD2E"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                    <rect
+                      x={p.bx}
+                      y={p.by - 8}
+                      width="28"
+                      height="6.5"
+                      rx="1.5"
+                      fill="#FFBD2E"
+                    />
+                    <text
+                      x={p.bx + 2}
+                      y={p.by - 3.3}
+                      className="mono"
+                      fontSize="4.6"
+                      fill="#0F0F0E"
+                    >
+                      SCANNING…
+                    </text>
                   </g>
-                );
-              })}
+                  <g className={`att-res-${i}`}>
+                    <path
+                      d={p.d}
+                      fill="none"
+                      stroke={p.color}
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                    <rect
+                      x={p.bx}
+                      y={p.by - 8}
+                      width={p.labelWidth}
+                      height="6.5"
+                      rx="1.5"
+                      fill={p.color}
+                    />
+                    <text
+                      x={p.bx + 2}
+                      y={p.by - 3.3}
+                      className="mono"
+                      fontSize="4.6"
+                      fill="#0F0F0E"
+                    >
+                      {p.label}
+                    </text>
+                  </g>
+                </g>
+              ))}
             </svg>
 
             <div className="absolute left-2 top-2 flex items-center gap-1 mono text-[7px] text-white/70">
@@ -226,15 +241,15 @@ function AttendancePreview() {
                 <span>128-D</span>
               </div>
               <div className="mt-2 flex h-8 items-end gap-[2px]">
-                {Array.from({ length: 16 }, (_, i) => (
+                {EMBEDDING_BARS.map((bar) => (
                   <span
-                    key={i}
+                    key={bar.index}
                     className="att-bar h-full flex-1 origin-bottom rounded-[1px]"
                     style={{
                       background: "var(--accent-2)",
                       opacity: 0.75,
-                      animationDuration: `${3 + (i % 5) * 0.7}s`,
-                      animationDelay: `${-(i * 0.9)}s`,
+                      animationDuration: bar.duration,
+                      animationDelay: bar.delay,
                     }}
                   />
                 ))}

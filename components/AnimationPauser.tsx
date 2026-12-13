@@ -10,24 +10,50 @@ export default function AnimationPauser() {
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
 
-    const elements = new Map<HTMLElement, boolean>();
+    type TrackedState = {
+      visible: boolean;
+      paused: boolean | null;
+      smilSvgs: SVGSVGElement[];
+    };
 
-    const apply = (el: HTMLElement) => {
-      const paused = !elements.get(el) || document.hidden;
-      el.dataset.paused = String(paused);
+    const elements = new Map<HTMLElement, TrackedState>();
 
-      for (const svg of el.querySelectorAll("svg")) {
-        if (paused) svg.pauseAnimations();
-        else svg.unpauseAnimations();
+    const collectSmilSvgs = (el: HTMLElement): SVGSVGElement[] => {
+      if (el.childElementCount === 0) return [];
+      const svgs = el.querySelectorAll("svg");
+      if (svgs.length === 0) return [];
+      const result: SVGSVGElement[] = [];
+      for (let i = 0; i < svgs.length; i++) {
+        const svg = svgs[i];
+        if (svg.querySelector("animate, animateTransform, animateMotion")) {
+          result.push(svg);
+        }
+      }
+      return result;
+    };
+
+    const apply = (el: HTMLElement, state: TrackedState) => {
+      const paused = !state.visible || document.hidden;
+      if (state.paused === paused) return;
+      state.paused = paused;
+      el.dataset.paused = paused ? "true" : "false";
+
+      const svgs = state.smilSvgs;
+      for (let i = 0; i < svgs.length; i++) {
+        if (paused) svgs[i].pauseAnimations();
+        else svgs[i].unpauseAnimations();
       }
     };
 
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
+        for (let i = 0; i < entries.length; i++) {
+          const entry = entries[i];
           const el = entry.target as HTMLElement;
-          elements.set(el, entry.isIntersecting);
-          apply(el);
+          const state = elements.get(el);
+          if (!state) continue;
+          state.visible = entry.isIntersecting;
+          apply(el, state);
         }
       },
       { threshold: 0.05 },
@@ -35,8 +61,13 @@ export default function AnimationPauser() {
 
     const register = (el: Element) => {
       if (!(el instanceof HTMLElement) || elements.has(el)) return;
-      elements.set(el, false);
-      apply(el);
+      const state: TrackedState = {
+        visible: false,
+        paused: null,
+        smilSvgs: collectSmilSvgs(el),
+      };
+      elements.set(el, state);
+      apply(el, state);
       observer.observe(el);
     };
 
@@ -49,20 +80,31 @@ export default function AnimationPauser() {
     };
 
     const scan = (root: ParentNode, fn: (el: Element) => void) => {
-      root.querySelectorAll("[data-pause]").forEach(fn);
-      if (root instanceof Element && root.matches("[data-pause]")) {
-        fn(root);
+      if (root instanceof Element) {
+        if (root.hasAttribute("data-pause")) fn(root);
+        if (root.childElementCount === 0) return;
+      }
+      const matches = root.querySelectorAll("[data-pause]");
+      for (let i = 0; i < matches.length; i++) {
+        fn(matches[i]);
       }
     };
 
     scan(document, register);
 
     const mutations = new MutationObserver((records) => {
-      for (const record of records) {
-        for (const node of record.removedNodes) {
-          if (node instanceof Element) scan(node, unregister);
+      for (let r = 0; r < records.length; r++) {
+        const record = records[r];
+        if (elements.size > 0) {
+          const removed = record.removedNodes;
+          for (let i = 0; i < removed.length; i++) {
+            const node = removed[i];
+            if (node instanceof Element) scan(node, unregister);
+          }
         }
-        for (const node of record.addedNodes) {
+        const added = record.addedNodes;
+        for (let i = 0; i < added.length; i++) {
+          const node = added[i];
           if (node instanceof Element) scan(node, register);
         }
       }
@@ -70,7 +112,9 @@ export default function AnimationPauser() {
     mutations.observe(document.body, { childList: true, subtree: true });
 
     const onVisibilityChange = () => {
-      for (const el of elements.keys()) apply(el);
+      for (const [el, state] of elements) {
+        apply(el, state);
+      }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 

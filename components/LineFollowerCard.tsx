@@ -5,12 +5,15 @@ import ProjectCard from "./ProjectCard";
 const TRACK =
   "M70 34 C90.0 31.0 130.0 30.0 160.0 30.0 C190.0 30.0 224.7 30.3 250.0 34.0 C275.3 37.7 298.7 44.0 312.0 52.0 C325.3 60.0 331.3 72.0 330.0 82.0 C328.7 92.0 317.3 105.3 304.0 112.0 C290.7 118.7 266.3 123.0 250.0 122.0 C233.7 121.0 219.7 110.3 206.0 106.0 C192.3 101.7 181.0 95.0 168.0 96.0 C155.0 97.0 142.0 107.7 128.0 112.0 C114.0 116.3 98.3 123.0 84.0 122.0 C69.7 121.0 51.0 113.7 42.0 106.0 C33.0 98.3 30.3 85.7 30.0 76.0 C29.7 66.3 33.3 55.0 40.0 48.0 C46.7 41.0 50.0 37.0 70.0 34.0 Z";
 
-const SENSORS = ["S1", "S2", "S3", "S4", "S5"];
+const SENSORS = ["S1", "S2", "S3", "S4", "S5"] as const;
+const SENSOR_DOT_YS = [-4, -2, 0, 2, 4] as const;
+const MOTOR_SIDES = ["L", "R"] as const;
 
 function LineFollowerPreview() {
   return (
-    <div data-pause=""
-      className="relative min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first"
+    <div
+      data-pause=""
+      className="relative min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first [contain:layout_style_paint]"
       aria-hidden="true"
     >
       <div
@@ -119,7 +122,7 @@ function LineFollowerPreview() {
                     rx="0.8"
                     fill="#3A3A34"
                   />
-                  {[-4, -2, 0, 2, 4].map((y) => (
+                  {SENSOR_DOT_YS.map((y) => (
                     <circle
                       key={y}
                       cx="10.3"
@@ -236,7 +239,7 @@ function LineFollowerPreview() {
             <div className="col-span-2 rounded-[8px] bg-[#1E1E1A] border border-[#2A2A26] p-2">
               <div className="mono text-[7px] text-white/70">Motor speed</div>
               <div className="mt-2 space-y-2">
-                {(["L", "R"] as const).map((side) => (
+                {MOTOR_SIDES.map((side) => (
                   <div key={side} className="flex items-center gap-1.5">
                     <span className="mono text-[7px] text-white/70 w-2">
                       {side}

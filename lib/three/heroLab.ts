@@ -2,17 +2,16 @@ import {
   ACESFilmicToneMapping,
   AdditiveBlending,
   BoxGeometry,
-  BufferGeometry,
   CatmullRomCurve3,
   Color,
   ConeGeometry,
   CylinderGeometry,
+  DirectionalLight,
   DoubleSide,
   Group,
   HemisphereLight,
   InstancedMesh,
   type Material,
-  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -29,7 +28,6 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { createPcbTexture, createStudioEnvMap } from "./droneTextures";
 import {
   createBreadboardTexture,
@@ -39,6 +37,7 @@ import {
   createMultimeterLcdTexture,
   createScopeScreenTexture,
 } from "./labTextures";
+import { freezeStaticMatrices, mergeStaticByMaterial } from "./mergeStatic";
 import { getQualityProfile, isDarkDocument } from "./webgl";
 
 export type LabViewPreset = "overview" | "esp32" | "workstation";
@@ -108,76 +107,6 @@ const AO_FRAG = /* glsl */ `
   }
 `;
 
-function toMergeable(src: BufferGeometry, matrix?: Matrix4): BufferGeometry {
-  const g = src.index ? src.toNonIndexed() : src.clone();
-  for (const name of Object.keys(g.attributes)) {
-    if (name !== "position" && name !== "normal" && name !== "uv") {
-      g.deleteAttribute(name);
-    }
-  }
-  g.clearGroups();
-  if (matrix) g.applyMatrix4(matrix);
-  return g;
-}
-
-/**
- * Merges static non-instanced meshes under `root` by shared material so the entire
- * multi-tool hardware lab renders in ~24-30 draw calls total.
- */
-function mergeStaticByMaterial(
-  root: Group,
-  skip: ReadonlySet<Object3D>,
-): BufferGeometry[] {
-  root.updateMatrixWorld(true);
-  const rootInv = new Matrix4().copy(root.matrixWorld).invert();
-  const rel = new Matrix4();
-  const victims: Mesh[] = [];
-
-  root.traverse((obj) => {
-    const mesh = obj as Mesh;
-    if (!mesh.isMesh || (obj as InstancedMesh).isInstancedMesh) return;
-    if (Array.isArray(mesh.material)) return;
-    for (let p: Object3D | null = obj; p && p !== root; p = p.parent) {
-      if (skip.has(p)) return;
-    }
-    victims.push(mesh);
-  });
-
-  const buckets = new Map<Material, BufferGeometry[]>();
-  const sourceGeoms = new Set<BufferGeometry>();
-  for (const mesh of victims) {
-    rel.multiplyMatrices(rootInv, mesh.matrixWorld);
-    const mat = mesh.material as Material;
-    const list = buckets.get(mat) ?? [];
-    list.push(toMergeable(mesh.geometry, rel));
-    buckets.set(mat, list);
-    sourceGeoms.add(mesh.geometry);
-    mesh.removeFromParent();
-  }
-
-  const merged: BufferGeometry[] = [];
-  for (const [mat, parts] of buckets) {
-    const geom = mergeGeometries(parts, false);
-    for (const p of parts) p.dispose();
-    if (!geom) continue;
-    const mesh = new Mesh(geom, mat);
-    mesh.matrixAutoUpdate = false;
-    root.add(mesh);
-    merged.push(geom);
-  }
-
-  const stillUsed = new Set<BufferGeometry>();
-  root.traverse((o) => {
-    const m = o as Mesh;
-    if (m.isMesh) stillUsed.add(m.geometry);
-  });
-  for (const g of sourceGeoms) {
-    if (!stillUsed.has(g)) g.dispose();
-  }
-
-  return merged;
-}
-
 // Creative infinite camera keyframes cycled slowly on desktop (~38s per full seamless loop).
 // Every keyframe keeps `tx` shifted left so left-side hero typography stays razor-sharp.
 const DESKTOP_TOUR: ReadonlyArray<{
@@ -209,6 +138,24 @@ const VIEW_PRESETS: Record<
   esp32: { az: -0.22, el: 0.54, dist: 2.85, tx: 0.42, ty: 0.14, tz: 0.24 },
   workstation: { az: 0.22, el: 0.26, dist: 3.2, tx: -0.78, ty: 0.44, tz: -0.14 },
 };
+
+// Pre-allocated mobile/tablet overview presets so renderFrame allocates 0 objects per frame
+const MOBILE_OVERVIEW_SM = {
+  az: 0.3,
+  el: 0.44,
+  dist: 6.8,
+  tx: 0.02,
+  ty: 1.2,
+  tz: 0.04,
+} as const;
+const MOBILE_OVERVIEW_MD = {
+  az: 0.3,
+  el: 0.44,
+  dist: 5.9,
+  tx: 0.02,
+  ty: 1.2,
+  tz: 0.04,
+} as const;
 
 export function mountHeroLab(
   container: HTMLElement,
@@ -386,8 +333,9 @@ export function mountHeroLab(
 
   // Component organizer bins on shelf
   const binColors = [darkMetalMat, yellowToolMat, darkMetalMat, solderHandleMat];
+  const binGeom = new BoxGeometry(0.28, 0.16, 0.2);
   for (let i = 0; i < 4; i++) {
-    const bin = new Mesh(new BoxGeometry(0.28, 0.16, 0.2), binColors[i]);
+    const bin = new Mesh(binGeom, binColors[i]);
     bin.position.set(0.62 + i * 0.34, 1.34, -1.0);
     labRoot.add(bin);
   }
@@ -677,8 +625,9 @@ export function mountHeroLab(
   const spoolCore = new Mesh(new CylinderGeometry(0.075, 0.075, 0.11, seg), brushedAluMat);
   spoolCore.position.set(-0.28, 0.055, 0.06);
   solderGroup.add(spoolCore);
+  const flangeGeom = new CylinderGeometry(0.11, 0.11, 0.012, seg);
   for (const sy of [0.008, 0.108]) {
-    const flange = new Mesh(new CylinderGeometry(0.11, 0.11, 0.012, seg), solderHandleMat);
+    const flange = new Mesh(flangeGeom, solderHandleMat);
     flange.position.set(-0.28, sy, 0.06);
     solderGroup.add(flange);
   }
@@ -841,15 +790,23 @@ export function mountHeroLab(
   for (const g of mergeStaticByMaterial(labRoot, dynamicSkip)) {
     track(g);
   }
+  // Only the two pulsing LEDs change transform per frame; freeze every other matrix in labRoot
+  freezeStaticMatrices(labRoot, new Set<Object3D>([espLed, mpuLed]));
 
   // ── 10. Moody Studio Lighting (Dim Flickering Architect Lamp + Glowing Screens) ──
   const hemiLight = new HemisphereLight(0x88a2b8, 0x111211, 0.34);
+  hemiLight.updateMatrix();
+  hemiLight.matrixAutoUpdate = false;
   scene.add(hemiLight);
 
-  // Subtle cool architectural moon/room rim light so silhouettes stay readable when lamp is OFF
-  const ambientRim = new SpotLight(0x6ea8c9, 1.8, 14, Math.PI * 0.48, 0.9, 1.2);
+  // Subtle cool architectural moon/room rim light (DirectionalLight avoids per-pixel spot attenuation)
+  const ambientRim = new DirectionalLight(0x6ea8c9, 0.65);
   ambientRim.position.set(3.2, 3.6, -2.6);
   ambientRim.target.position.set(0, 0.2, 0);
+  ambientRim.updateMatrix();
+  ambientRim.matrixAutoUpdate = false;
+  ambientRim.target.updateMatrix();
+  ambientRim.target.matrixAutoUpdate = false;
   scene.add(ambientRim);
   scene.add(ambientRim.target);
 
@@ -857,21 +814,31 @@ export function mountHeroLab(
   const deskLampLight = new SpotLight(0xffbe76, 13.5, 9.5, Math.PI * 0.44, 0.78, 1.3);
   deskLampLight.position.set(0.12, 1.66, 0.06);
   deskLampLight.target.position.set(0.32, 0.0, 0.18);
+  deskLampLight.updateMatrix();
+  deskLampLight.matrixAutoUpdate = false;
+  deskLampLight.target.updateMatrix();
+  deskLampLight.target.matrixAutoUpdate = false;
   scene.add(deskLampLight);
   scene.add(deskLampLight.target);
 
   // Cool emerald screen spill from the Linux monitor + oscilloscope (shines when lamp turns OFF!)
   const monitorGlow = new PointLight(0x2ce39b, 1.35, 3.4, 1.7);
   monitorGlow.position.set(-0.62, 0.62, -0.25);
+  monitorGlow.updateMatrix();
+  monitorGlow.matrixAutoUpdate = false;
   scene.add(monitorGlow);
 
   const scopeGlow = new PointLight(0x28d69a, 0.72, 2.2, 1.8);
   scopeGlow.position.set(0.92, 0.36, -0.22);
+  scopeGlow.updateMatrix();
+  scopeGlow.matrixAutoUpdate = false;
   scene.add(scopeGlow);
 
   // Subtle warm glow near the hot soldering iron tip
   const ironGlow = new PointLight(0xff5b24, 0.32, 1.1, 2.0);
   ironGlow.position.set(1.58, 0.1, 0.42);
+  ironGlow.updateMatrix();
+  ironGlow.matrixAutoUpdate = false;
   scene.add(ironGlow);
 
   // ── Dim Lamp On/Off + Realistic Flicker State Machine ──
@@ -890,12 +857,11 @@ export function mountHeroLab(
   // ── Orbit & Preset Camera State ──
   let activePreset: LabViewPreset = "overview";
   const getResolvedPreset = (preset: LabViewPreset, w: number) => {
-    const p = VIEW_PRESETS[preset];
     if (preset === "overview" && w < 1024) {
       // On mobile/tablet, place the workbench cleanly in the lower half below the hero copy
-      return { az: 0.3, el: 0.44, dist: w < 520 ? 6.8 : 5.9, tx: 0.02, ty: 1.2, tz: 0.04 };
+      return w < 520 ? MOBILE_OVERVIEW_SM : MOBILE_OVERVIEW_MD;
     }
-    return p;
+    return VIEW_PRESETS[preset];
   };
   const initPreset = getResolvedPreset("overview", width);
   let targetAz = initPreset.az;
@@ -1106,11 +1072,16 @@ export function mountHeroLab(
         ? 0.92 + Math.sin(elapsed * 3.1) * 0.03 + Math.sin(elapsed * 11.7) * 0.015
         : 0.0;
       lampPower += (targetPower - lampPower) * Math.min(1, dt * 8);
+      if (!lampTargetOn && lampPower < 0.0005) lampPower = 0;
     }
 
     // Apply lamp power across light, volumetric cone, bulb glow, and environment
     deskLampLight.intensity = lampPower * 12.5;
-    coneUniforms.uIntensity.value = lampPower;
+    const coneVisible = lampPower > 0.005;
+    lightCone.visible = coneVisible;
+    if (coneVisible) {
+      coneUniforms.uIntensity.value = lampPower;
+    }
     lampBulbMat.color.lerpColors(bulbOffCol, bulbOnCol, Math.min(1, lampPower * 1.1));
 
     // When the desk lamp dims/turns off, room light drops into moody Night Lab mode

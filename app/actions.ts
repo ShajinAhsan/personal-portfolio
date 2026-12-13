@@ -26,25 +26,33 @@ type ContactLimiters = {
 
 let limiters: ContactLimiters | null = null;
 let warnedAboutMissingLimiter = false;
+let cachedResend: { apiKey: string; client: Resend } | null = null;
 
 function field(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
 }
 
+function firstCsvToken(value: string | null): string {
+  if (!value) return "";
+  const comma = value.indexOf(",");
+  return (comma === -1 ? value : value.slice(0, comma)).trim();
+}
+
 function clientIp(requestHeaders: Headers) {
-  const candidates = [
-    requestHeaders.get("x-vercel-forwarded-for")?.split(",")[0],
-    requestHeaders.get("x-real-ip"),
-    requestHeaders.get("x-forwarded-for")?.split(",")[0],
-  ];
+  return (
+    firstCsvToken(requestHeaders.get("x-vercel-forwarded-for")) ||
+    requestHeaders.get("x-real-ip")?.trim() ||
+    firstCsvToken(requestHeaders.get("x-forwarded-for")) ||
+    "unknown"
+  );
+}
 
-  for (const candidate of candidates) {
-    const trimmed = candidate?.trim();
-    if (trimmed) return trimmed;
-  }
-
-  return "unknown";
+function getResend(apiKey: string) {
+  if (cachedResend?.apiKey === apiKey) return cachedResend.client;
+  const client = new Resend(apiKey);
+  cachedResend = { apiKey, client };
+  return client;
 }
 
 function retryAfter(reset: number) {
@@ -93,9 +101,11 @@ async function checkRateLimit(ip: string, email: string) {
     configuredLimiters.ip.limit(ip),
     configuredLimiters.ipEmail.limit(`${ip}:${email.toLowerCase()}`),
   ]);
-  const blockedResult = [ipResult, ipEmailResult].find(
-    (result) => !result.success,
-  );
+  const blockedResult = !ipResult.success
+    ? ipResult
+    : !ipEmailResult.success
+      ? ipEmailResult
+      : null;
 
   return blockedResult
     ? { allowed: false as const, reset: blockedResult.reset }
@@ -106,16 +116,16 @@ export async function sendMessage(
   _prev: ContactState,
   formData: FormData,
 ): Promise<ContactState> {
+  // Honeypot: check before reading/trimming other fields so bots do minimal work.
+  if (field(formData, "website")) {
+    return { status: "success", message: "Message sent.", values: EMPTY };
+  }
+
   const values = {
     name: field(formData, "name"),
     email: field(formData, "email"),
     message: field(formData, "message"),
   };
-
-  // Honeypot: real visitors never see or fill this field. Pretend success for bots.
-  if (field(formData, "website")) {
-    return { status: "success", message: "Message sent.", values: EMPTY };
-  }
 
   if (!values.name || !values.email || !values.message) {
     return {
@@ -125,14 +135,7 @@ export async function sendMessage(
       values,
     };
   }
-  if (!EMAIL_RE.test(values.email)) {
-    return {
-      status: "error",
-      message: "That email address doesn't look right. Check it and try again.",
-      field: "email",
-      values,
-    };
-  }
+  // Check length limits before regex validation to guarantee O(1) bounded work.
   if (
     values.name.length > 100 ||
     values.email.length > 200 ||
@@ -147,6 +150,14 @@ export async function sendMessage(
           : values.email.length > 200
             ? "email"
             : "message",
+      values,
+    };
+  }
+  if (!EMAIL_RE.test(values.email)) {
+    return {
+      status: "error",
+      message: "That email address doesn't look right. Check it and try again.",
+      field: "email",
       values,
     };
   }
@@ -193,7 +204,7 @@ export async function sendMessage(
   const safeName = values.name.replace(/[\r\n]+/g, " ");
 
   try {
-    const resend = new Resend(apiKey);
+    const resend = getResend(apiKey);
     const { error } = await resend.emails.send({
       from,
       to,

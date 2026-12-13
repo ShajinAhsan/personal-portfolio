@@ -56,11 +56,11 @@ export default function MobileMenu() {
       >
         <div className="flex flex-col gap-1.5">
           <span
-            className="h-px w-4 bg-current block transition-all"
+            className="h-px w-4 bg-current block transition-transform"
             style={{ transform: open ? "translateY(3.5px) rotate(45deg)" : "" }}
           />
           <span
-            className="h-px w-4 bg-current block transition-all"
+            className="h-px w-4 bg-current block transition-transform"
             style={{
               transform: open ? "translateY(-3.5px) rotate(-45deg)" : "",
             }}

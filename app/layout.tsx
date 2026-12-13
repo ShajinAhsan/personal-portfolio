@@ -29,6 +29,26 @@ const jetbrainsMono = JetBrains_Mono({
 const siteDescription =
   "Portfolio of Shajin Ahsan Shuvo, a CSE student at CUET working across MERN web development, Linux systems, and hardware.";
 
+const personJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Shajin Ahsan Shuvo",
+  url: siteUrl,
+  image: `${siteUrl}/portrait.webp`,
+  description: siteDescription,
+  jobTitle: "Computer Science and Engineering Student",
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: "Chittagong University of Engineering & Technology",
+  },
+  sameAs: [
+    "https://github.com/shajinahsan",
+    "https://www.linkedin.com/in/shajinahsan",
+    "https://twitter.com/shajinahsan",
+    "https://www.facebook.com/shajinahsans",
+  ],
+}).replace(/</g, "\\u003c");
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -86,30 +106,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="theme-transition antialiased">
+      <body className="antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Person",
-              name: "Shajin Ahsan Shuvo",
-              url: siteUrl,
-              image: `${siteUrl}/portrait.webp`,
-              description: siteDescription,
-              jobTitle: "Computer Science and Engineering Student",
-              affiliation: {
-                "@type": "CollegeOrUniversity",
-                name: "Chittagong University of Engineering & Technology",
-              },
-              sameAs: [
-                "https://github.com/shajinahsan",
-                "https://www.linkedin.com/in/shajinahsan",
-                "https://twitter.com/shajinahsan",
-                "https://www.facebook.com/shajinahsans",
-              ],
-            }).replace(/</g, "\\u003c"),
-          }}
+          dangerouslySetInnerHTML={{ __html: personJsonLd }}
         />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}

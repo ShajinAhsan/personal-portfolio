@@ -4,11 +4,13 @@ import ProjectCard from "./ProjectCard";
 
 const TRACE_PATH =
   "M0 40.0 C10.1 40.0 13.9 68.6 24.0 68.6 C41.6 68.6 48.4 23.1 66.0 23.1 C81.1 23.1 86.9 49.1 102.0 49.1 C115.9 49.1 121.1 35.5 135.0 35.5 C147.6 35.5 152.4 42.0 165.0 42.0 C177.6 42.0 182.4 39.2 195.0 39.2 C207.6 39.2 212.4 40.0 225.0 40.0 C256.5 40.0 268.5 40.0 300.0 40.0";
+const MOTOR_SIDES = ["L", "R"] as const;
 
 function DronePreview() {
   return (
-    <div data-pause=""
-      className="relative min-h-55 md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first"
+    <div
+      data-pause=""
+      className="relative min-h-55 md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first [contain:layout_style_paint]"
       aria-hidden="true"
     >
       <div
@@ -172,7 +174,7 @@ function DronePreview() {
             <div className="col-span-2 rounded-lg bg-[#1E1E1A] border border-[#2A2A26] p-2">
               <div className="mono text-[7px] text-white/70">Motor thrust</div>
               <div className="mt-2 space-y-2">
-                {(["L", "R"] as const).map((side) => (
+                {MOTOR_SIDES.map((side) => (
                   <div key={side} className="flex items-center gap-1.5">
                     <span className="mono text-[7px] text-white/70 w-2">
                       {side}

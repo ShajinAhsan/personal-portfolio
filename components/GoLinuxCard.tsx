@@ -10,11 +10,18 @@ const SPECS = [
   { label: "Disk", value: "1 GiB", accent: false },
 ];
 
+const DATA_NODES = [
+  { x: 4, label: "R2", stroke: "#3A3A34" },
+  { x: 74, label: "SW", stroke: "#4F8FE0" },
+  { x: 140, label: "v86", stroke: "#8A909A" },
+  { x: 206, label: "OPFS", stroke: "#16C784" },
+] as const;
+
 function GoLinuxPreview() {
   return (
     <div
       data-pause=""
-      className="relative min-w-0 min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first"
+      className="relative min-w-0 min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 md:order-first [contain:layout_style_paint]"
       aria-hidden="true"
     >
       <div
@@ -178,12 +185,7 @@ function GoLinuxPreview() {
                 />
 
                 {/* Nodes */}
-                {[
-                  { x: 4, label: "R2", stroke: "#3A3A34" },
-                  { x: 74, label: "SW", stroke: "#4F8FE0" },
-                  { x: 140, label: "v86", stroke: "#8A909A" },
-                  { x: 206, label: "OPFS", stroke: "#16C784" },
-                ].map((n) => (
+                {DATA_NODES.map((n) => (
                   <g key={n.label}>
                     <rect
                       x={n.x}

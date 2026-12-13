@@ -22,7 +22,10 @@ export function ProjectTags({ tags }: { tags: readonly string[] }) {
 function ProjectStatusBadge({ project: p }: { project: Project }) {
   if (p.status === "wip") {
     return (
-      <span className="ml-auto shrink-0 inline-flex items-center gap-1.5 mono text-[9px] px-2 py-1 rounded-full bg-(--bd-red) text-black">
+      <span
+        data-pause=""
+        className="ml-auto shrink-0 inline-flex items-center gap-1.5 mono text-[9px] px-2 py-1 rounded-full bg-(--bd-red) text-black"
+      >
         <span className="h-1 w-1 rounded-full bg-white animate-pulse" /> WIP
       </span>
     );
@@ -30,7 +33,10 @@ function ProjectStatusBadge({ project: p }: { project: Project }) {
 
   if (p.status === "live") {
     return (
-      <span className="ml-auto shrink-0 inline-flex items-center gap-1.5 mono text-[9px] px-2 py-1 rounded-full bg-[#16C784] text-black">
+      <span
+        data-pause=""
+        className="ml-auto shrink-0 inline-flex items-center gap-1.5 mono text-[9px] px-2 py-1 rounded-full bg-[#16C784] text-black"
+      >
         <span className="h-1 w-1 rounded-full bg-black/75 animate-pulse" /> LIVE
       </span>
     );

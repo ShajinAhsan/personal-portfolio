@@ -75,7 +75,7 @@ export default function Footer() {
                 <a
                   key={link.id}
                   href={`#${link.id}`}
-                  className="inline-flex min-h-6 items-center text-[15px] text-(--text-2) transition-all hover:translate-x-1 hover:text-(--text) motion-reduce:transition-none motion-reduce:hover:translate-x-0"
+                  className="inline-flex min-h-6 items-center text-[15px] text-(--text-2) transition-[transform,color] hover:translate-x-1 hover:text-(--text) motion-reduce:transition-none motion-reduce:hover:translate-x-0"
                 >
                   {link.label}
                 </a>
@@ -168,6 +168,7 @@ export default function Footer() {
             <div className="flex items-center gap-1.5">
               [Process completed]
               <span
+                data-pause=""
                 className="inline-block h-3 w-1.5 animate-pulse"
                 style={{ background: "var(--text)" }}
               />

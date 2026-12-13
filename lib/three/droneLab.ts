@@ -6,6 +6,7 @@ import {
   Color,
   DirectionalLight,
   DoubleSide,
+  DynamicDrawUsage,
   Group,
   HemisphereLight,
   Line,
@@ -15,6 +16,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   NormalBlending,
+  type Object3D,
   PerspectiveCamera,
   PlaneGeometry,
   RingGeometry,
@@ -25,6 +27,7 @@ import {
 } from "three";
 import { buildRealisticDrone } from "./buildDrone";
 import { createStudioEnvMap } from "./droneTextures";
+import { freezeStaticMatrices } from "./mergeStatic";
 import {
   QuadcopterPidSim,
   type FlightStatus,
@@ -355,11 +358,16 @@ export function mountDroneLab(
   const pulseRing = new Mesh(track(new RingGeometry(0.93, 0.97, 40)), pulseMat);
   pulseRing.rotation.x = -Math.PI / 2;
   pulseRing.position.y = 0.004;
+  pulseRing.visible = false;
   reticleGroup.add(pulseRing);
 
   const tetherPositions = new Float32Array([0, 0, 0, 0, 0, 0]);
+  const tetherPosAttr = new BufferAttribute(tetherPositions, 3);
+  tetherPosAttr.setUsage(DynamicDrawUsage);
   const tetherGeom = track(new BufferGeometry());
-  tetherGeom.setAttribute("position", new BufferAttribute(tetherPositions, 3));
+  tetherGeom.setAttribute("position", tetherPosAttr);
+  let lastTetherX = 0;
+  let lastTetherZ = 0;
   const tetherMat = track(
     new LineBasicMaterial({
       color: reticleColor.clone(),
@@ -472,8 +480,10 @@ export function mountDroneLab(
     streakBase[i * 4 + 3] = 0.65 + Math.random() * 0.95;
   }
   const streakPositions = new Float32Array(STREAK_COUNT * 6);
+  const streakPosAttr = new BufferAttribute(streakPositions, 3);
+  streakPosAttr.setUsage(DynamicDrawUsage);
   const streakGeom = track(new BufferGeometry());
-  streakGeom.setAttribute("position", new BufferAttribute(streakPositions, 3));
+  streakGeom.setAttribute("position", streakPosAttr);
   const streakMat = track(
     new LineBasicMaterial({
       color: new Color().lerpColors(
@@ -487,7 +497,31 @@ export function mountDroneLab(
       blending: currentTheme > 0.5 ? AdditiveBlending : NormalBlending,
     }),
   );
-  scene.add(new LineSegments(streakGeom, streakMat));
+  const streakMesh = new LineSegments(streakGeom, streakMat);
+  streakMesh.visible = false;
+  scene.add(streakMesh);
+
+  // Freeze static scene matrices so Three.js skips redundant per-frame matrix recomputation
+  freezeStaticMatrices(
+    reticleGroup,
+    new Set<Object3D>([pulseRing]),
+  );
+  floorMesh.updateMatrix();
+  floorMesh.matrixAutoUpdate = false;
+  tetherLine.updateMatrix();
+  tetherLine.matrixAutoUpdate = false;
+  streakMesh.updateMatrix();
+  streakMesh.matrixAutoUpdate = false;
+  hemiLight.updateMatrix();
+  hemiLight.matrixAutoUpdate = false;
+  keyLight.updateMatrix();
+  keyLight.matrixAutoUpdate = false;
+  rimLight.updateMatrix();
+  rimLight.matrixAutoUpdate = false;
+  imuGroup.updateMatrix();
+  imuGroup.matrixAutoUpdate = false;
+  bodyAxesGroup.updateMatrix();
+  bodyAxesGroup.matrixAutoUpdate = false;
 
   // ── Physics & Camera Orbit State ──
   const sim = new QuadcopterPidSim();
@@ -611,9 +645,22 @@ export function mountDroneLab(
   // Pre-allocated animation temporaries (0 per-frame allocations)
   const camTarget = new Vector3(0, -0.22, 0);
   const desiredReticleColor = new Color();
-  const greenCol = new Color();
-  const redCol = new Color();
-  const amberCol = new Color();
+  const greenCol = new Color().lerpColors(
+    lightTheme.green,
+    darkTheme.green,
+    currentTheme,
+  );
+  const redCol = new Color().lerpColors(
+    lightTheme.red,
+    darkTheme.red,
+    currentTheme,
+  );
+  const amberCol = new Color().lerpColors(
+    lightTheme.amber,
+    darkTheme.amber,
+    currentTheme,
+  );
+  pulseMat.color.copy(greenCol);
 
   // Dynamic frame-time governor: steps DPR down if the GPU can't hold the target frame rate
   const targetFrameMs = 1000 / quality.maxFps;
@@ -680,6 +727,10 @@ export function mountDroneLab(
       streakMat.blending = nextStreakBlending;
     }
     attRingMat.color.lerpColors(lightTheme.attRing, darkTheme.attRing, t);
+    greenCol.lerpColors(lightTheme.green, darkTheme.green, t);
+    redCol.lerpColors(lightTheme.red, darkTheme.red, t);
+    amberCol.lerpColors(lightTheme.amber, darkTheme.amber, t);
+    pulseMat.color.copy(greenCol);
 
     drone.applyTheme(
       t,
@@ -729,8 +780,12 @@ export function mountDroneLab(
     const dt = Math.min(rawMs / 1000, 0.05);
     elapsed += dt;
 
-    if (Math.abs(currentTheme - targetTheme) > 0.001) {
-      currentTheme += (targetTheme - currentTheme) * Math.min(1, dt * 7);
+    if (currentTheme !== targetTheme) {
+      const diff = targetTheme - currentTheme;
+      currentTheme =
+        Math.abs(diff) <= 0.001
+          ? targetTheme
+          : currentTheme + diff * Math.min(1, dt * 7);
       syncThemeColors(currentTheme);
     }
 
@@ -762,13 +817,12 @@ export function mountDroneLab(
     shadowMesh.position.z = s.z;
     shadowMesh.scale.setScalar(Math.max(0.75, 1 - s.y * 0.32));
 
-    const tAttr = tetherGeom.getAttribute("position") as BufferAttribute;
-    tAttr.setXYZ(1, s.x, 0, s.z);
-    tAttr.needsUpdate = true;
-
-    greenCol.lerpColors(lightTheme.green, darkTheme.green, currentTheme);
-    redCol.lerpColors(lightTheme.red, darkTheme.red, currentTheme);
-    amberCol.lerpColors(lightTheme.amber, darkTheme.amber, currentTheme);
+    if (s.x !== lastTetherX || s.z !== lastTetherZ) {
+      lastTetherX = s.x;
+      lastTetherZ = s.z;
+      tetherPosAttr.setXYZ(1, s.x, 0, s.z);
+      tetherPosAttr.needsUpdate = true;
+    }
 
     if (s.status === "gust") desiredReticleColor.copy(redCol);
     else if (s.status === "correcting") desiredReticleColor.copy(amberCol);
@@ -776,24 +830,25 @@ export function mountDroneLab(
 
     reticleMat.color.lerp(desiredReticleColor, Math.min(1, dt * 9));
     tetherMat.color.copy(reticleMat.color);
-    pulseMat.color.copy(greenCol);
 
     if (s.lockPulse > 0) {
+      pulseRing.visible = true;
       const progress = 1 - s.lockPulse;
       pulseRing.scale.setScalar(1 + progress * 0.65);
       pulseMat.opacity = s.lockPulse * 0.75;
-    } else {
+    } else if (pulseRing.visible) {
+      pulseRing.visible = false;
       pulseMat.opacity = 0;
     }
 
     const gi = s.gustIntensity;
     if (gi > 0.02) {
+      streakMesh.visible = true;
       const gLen = Math.hypot(s.gustX, s.gustZ) || 1;
       const dirX = s.gustX / gLen;
       const dirZ = s.gustZ / gLen;
       const speed = (6.5 + gi * 9.5) * dt;
-      const posAttr = streakGeom.getAttribute("position") as BufferAttribute;
-      const arr = posAttr.array as Float32Array;
+      const arr = streakPositions;
 
       for (let i = 0; i < STREAK_COUNT; i++) {
         let bx = streakBase[i * 4] + dirX * speed;
@@ -817,9 +872,10 @@ export function mountDroneLab(
         arr[idx + 4] = by;
         arr[idx + 5] = bz - dirZ * len;
       }
-      posAttr.needsUpdate = true;
+      streakPosAttr.needsUpdate = true;
       streakMat.opacity = gi * (currentTheme > 0.5 ? 0.54 : 0.56);
-    } else {
+    } else if (streakMesh.visible) {
+      streakMesh.visible = false;
       streakMat.opacity = 0;
     }
 

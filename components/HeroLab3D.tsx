@@ -116,10 +116,10 @@ function HeroLabFallback() {
 export default function HeroLab3D({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
+  const warmBackdropRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HeroLabHandle | null>(null);
 
   const [webglReady, setWebglReady] = useState(false);
-  const [lampOn, setLampOn] = useState(true);
 
   const { resolvedTheme } = useTheme();
 
@@ -151,7 +151,10 @@ export default function HeroLab3D({ children }: { children: ReactNode }) {
             if (!cancelled) setWebglReady(true);
           },
           onLampChange: (on) => {
-            if (!cancelled) setLampOn(on);
+            if (!cancelled && warmBackdropRef.current) {
+              // Compositor-only opacity swap: 0 React re-renders and 0 full-viewport gradient repaints
+              warmBackdropRef.current.style.opacity = on ? "1" : "0";
+            }
           },
         });
         handleRef.current = handle;
@@ -191,14 +194,23 @@ export default function HeroLab3D({ children }: { children: ReactNode }) {
       className="relative w-full min-h-[calc(100svh-4rem)] overflow-hidden border-b bg-[#080908] text-[#FAFAFA] select-none"
       style={{ borderColor: "var(--line)" }}
     >
-      {/* Full-bleed studio backdrop gradient */}
+      {/* Full-bleed studio backdrop gradients (composited opacity cross-fade on lamp toggle) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
         style={{
-          background: lampOn
-            ? "radial-gradient(ellipse 62% 68% at 72% 36%, rgba(255, 190, 118, 0.14), rgba(8, 9, 8, 0.98) 70%)"
-            : "radial-gradient(ellipse 58% 64% at 68% 46%, rgba(22, 199, 132, 0.12), rgba(7, 8, 8, 0.99) 72%)",
+          background:
+            "radial-gradient(ellipse 58% 64% at 68% 46%, rgba(22, 199, 132, 0.12), rgba(7, 8, 8, 0.99) 72%)",
+        }}
+      />
+      <div
+        ref={warmBackdropRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500 motion-reduce:transition-none"
+        style={{
+          opacity: 1,
+          background:
+            "radial-gradient(ellipse 62% 68% at 72% 36%, rgba(255, 190, 118, 0.14), rgba(8, 9, 8, 0.98) 70%)",
         }}
       />
 

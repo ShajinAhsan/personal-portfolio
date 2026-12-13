@@ -18,7 +18,7 @@ export default function GlobalError({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="theme-transition antialiased">
+      <body className="antialiased">
         <StatusScreen
           code="500"
           codeClassName="text-[clamp(7rem,22vw,18rem)]"

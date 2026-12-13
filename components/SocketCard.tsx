@@ -2,13 +2,25 @@ import type { Project } from "@/data/projects";
 import { ArrowRight } from "lucide-react";
 import ProjectCard from "./ProjectCard";
 
-const PINS = [52, 60, 68, 76, 84, 92, 100, 108];
-const RAY_ANGLES = [-90, -135, -45, 180, 0, 155, 25];
+const PINS = [52, 60, 68, 76, 84, 92, 100, 108] as const;
+const RAYS = [-90, -135, -45, 180, 0, 155, 25].map((deg) => {
+  const a = (deg * Math.PI) / 180;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return {
+    deg,
+    x1: 322 + c * 29,
+    y1: 72 + s * 29,
+    x2: 322 + c * 37,
+    y2: 72 + s * 37,
+  };
+});
 
 function SocketPreview() {
   return (
-    <div data-pause=""
-      className="relative min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7"
+    <div
+      data-pause=""
+      className="relative min-h-[220px] md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 [contain:layout_style_paint]"
       aria-hidden="true"
     >
       <div
@@ -352,21 +364,18 @@ function SocketPreview() {
                   strokeWidth="2"
                   strokeLinejoin="round"
                 />
-                {RAY_ANGLES.map((deg) => {
-                  const a = (deg * Math.PI) / 180;
-                  return (
-                    <line
-                      key={deg}
-                      x1={322 + Math.cos(a) * 29}
-                      y1={72 + Math.sin(a) * 29}
-                      x2={322 + Math.cos(a) * 37}
-                      y2={72 + Math.sin(a) * 37}
-                      stroke="#FFD35A"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                  );
-                })}
+                {RAYS.map((ray) => (
+                  <line
+                    key={ray.deg}
+                    x1={ray.x1}
+                    y1={ray.y1}
+                    x2={ray.x2}
+                    y2={ray.y2}
+                    stroke="#FFD35A"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                ))}
               </g>
             </svg>
 

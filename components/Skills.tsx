@@ -19,20 +19,38 @@ import { useState, type CSSProperties, type KeyboardEvent } from "react";
 const ROW = 40; // height of one pin row (px)
 const pad = (n: number) => String(n).padStart(2, "0");
 
+const DIE_CORNERS = [
+  "left-[-3px] top-[-3px] border-l border-t",
+  "right-[-3px] top-[-3px] border-r border-t",
+  "left-[-3px] bottom-[-3px] border-l border-b",
+  "right-[-3px] bottom-[-3px] border-r border-b",
+] as const;
+
+// Precomputed once at module load so tab switches do O(1) lookup with zero array allocations
+const PINOUT_GROUPS = skillGroups.map((group, index) => {
+  const { items } = group;
+  const perSide = Math.ceil(items.length / 2);
+  const total = perSide * 2;
+  const left: (string | null)[] = [];
+  const right: (string | null)[] = [];
+  for (let p = 0; p < perSide; p++) left.push(items[p] ?? null);
+  for (let p = perSide; p < total; p++) right.push(items[p] ?? null);
+  return {
+    group,
+    perSide,
+    total,
+    left,
+    right,
+    part: `SAS-${pad(index + 1)}${pad(items.length)}`,
+  };
+});
+
 export default function Skills() {
   const [active, setActive] = useState(0);
 
-  const group = skillGroups[active];
+  const { group, perSide, total, left, right, part } = PINOUT_GROUPS[active];
   const { items } = group;
   const Icon = group.icon;
-
-  // DIP: pins come in pairs, an odd count leaves the last pin reserved.
-  const perSide = Math.ceil(items.length / 2);
-  const total = perSide * 2;
-  const pins = Array.from({ length: total }, (_, p) => items[p] ?? null);
-  const left = pins.slice(0, perSide);
-  const right = pins.slice(perSide);
-  const part = `SAS-${pad(active + 1)}${pad(items.length)}`;
 
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const n = skillGroups.length;
@@ -154,12 +172,7 @@ export default function Skills() {
         className="relative grid h-10 w-10 shrink-0 place-items-center rounded-md"
         style={{ background: "var(--bg)", color: "var(--text)" }}
       >
-        {[
-          "left-[-3px] top-[-3px] border-l border-t",
-          "right-[-3px] top-[-3px] border-r border-t",
-          "left-[-3px] bottom-[-3px] border-l border-b",
-          "right-[-3px] bottom-[-3px] border-r border-b",
-        ].map((c) => (
+        {DIE_CORNERS.map((c) => (
           <span
             key={c}
             aria-hidden="true"

@@ -109,8 +109,12 @@ export const projects: Project[] = [
 
 export const projectCount = projects.length;
 
+const projectsByNumber = new Map<string, Project>(
+  projects.map((entry) => [entry.n, entry]),
+);
+
 export function getProject(n: string) {
-  const project = projects.find((entry) => entry.n === n);
+  const project = projectsByNumber.get(n);
 
   if (!project) {
     throw new Error(`Unknown project number: ${n}`);

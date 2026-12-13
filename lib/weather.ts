@@ -53,6 +53,12 @@ function isOpenWeatherResponse(value: unknown): value is OpenWeatherResponse {
   );
 }
 
+const DHAKA_TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Dhaka",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
 export function parseWeather(data: OpenWeatherResponse): Weather {
   const w = data.weather[0];
   return {
@@ -62,11 +68,7 @@ export function parseWeather(data: OpenWeatherResponse): Weather {
     windKmh: Math.round(data.wind.speed * 3.6), // m/s → km/h
     description: w.description.charAt(0).toUpperCase() + w.description.slice(1),
     icon: emojiFor(w.icon),
-    updatedAt: new Intl.DateTimeFormat("en-US", {
-      timeZone: "Asia/Dhaka",
-      hour: "numeric",
-      minute: "2-digit",
-    }).format(new Date(data.dt * 1000)),
+    updatedAt: DHAKA_TIME_FORMAT.format(data.dt * 1000),
   };
 }
 

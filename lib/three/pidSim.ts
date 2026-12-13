@@ -54,6 +54,9 @@ const PRESETS: Record<PidPreset, PidGains> = {
   },
 };
 
+const RAD_TO_DEG = 180 / Math.PI;
+const GUST_ANGLES = [0.14, Math.PI - 0.18, -0.32, Math.PI + 0.28, 0.48] as const;
+
 const clamp = (v: number, min: number, max: number) =>
   v < min ? min : v > max ? max : v;
 
@@ -86,6 +89,14 @@ export class QuadcopterPidSim {
   private gustPeakForce = 5.4;
   private nextAutoGust = 1.8;
   private gustCount = 0;
+
+  // Cached outputs from the final physics sub-step (used once per frame in syncSnapshot)
+  private lastGustFx = 0;
+  private lastGustFz = 0;
+  private lastGustIntensity = 0;
+  private lastAyCmd = 0;
+  private lastTargetRoll = 0;
+  private lastTargetPitch = 0;
 
   // Lock-on transition pulse
   private prevStatus: FlightStatus = "locked";
@@ -126,8 +137,7 @@ export class QuadcopterPidSim {
   }
 
   public triggerGust(strengthScale = 1) {
-    const angles = [0.14, Math.PI - 0.18, -0.32, Math.PI + 0.28, 0.48];
-    const angle = angles[this.gustCount % angles.length];
+    const angle = GUST_ANGLES[this.gustCount % GUST_ANGLES.length];
     this.gustCount += 1;
 
     this.gustDirX = Math.cos(angle);
@@ -217,36 +227,16 @@ export class QuadcopterPidSim {
     this.z = clamp(this.z + this.vz * dt, -1.15, 1.15);
     this.y = clamp(this.y + this.vy * dt, -0.4, 0.55);
 
-    this.state.gustX = gustFx;
-    this.state.gustZ = gustFz;
-    this.state.gustIntensity = gustIntensity;
+    this.lastGustFx = gustFx;
+    this.lastGustFz = gustFz;
+    this.lastGustIntensity = gustIntensity;
+    this.lastAyCmd = ayCmd;
+    this.lastTargetRoll = targetRoll;
+    this.lastTargetPitch = targetPitch;
 
     if (this.lockPulse > 0) {
       this.lockPulse = Math.max(0, this.lockPulse - dt * 1.15);
     }
-
-    const base = clamp(0.52 + ayCmd * 0.055, 0.3, 0.78);
-    const rollMix = clamp(
-      (targetRoll - this.roll) * 1.15 - this.rollRate * 0.14,
-      -0.35,
-      0.35,
-    );
-    const pitchMix = clamp(
-      (targetPitch - this.pitch) * 1.15 - this.pitchRate * 0.14,
-      -0.35,
-      0.35,
-    );
-    const ripple = Math.sin(this.time * 28) * 0.008;
-
-    const mFL = clamp(base - rollMix - pitchMix + ripple, 0.14, 0.98);
-    const mFR = clamp(base + rollMix - pitchMix - ripple, 0.14, 0.98);
-    const mBL = clamp(base - rollMix + pitchMix - ripple, 0.14, 0.98);
-    const mBR = clamp(base + rollMix + pitchMix + ripple, 0.14, 0.98);
-
-    this.state.motors[0] = mFL;
-    this.state.motors[1] = mFR;
-    this.state.motors[2] = mBL;
-    this.state.motors[3] = mBR;
   }
 
   private syncSnapshot() {
@@ -258,9 +248,30 @@ export class QuadcopterPidSim {
     s.pitch = this.pitch;
     s.yaw = this.yaw;
 
-    const radToDeg = 180 / Math.PI;
-    s.rollDeg = this.roll * radToDeg;
-    s.pitchDeg = this.pitch * radToDeg;
+    s.gustX = this.lastGustFx;
+    s.gustZ = this.lastGustFz;
+    s.gustIntensity = this.lastGustIntensity;
+
+    const base = clamp(0.52 + this.lastAyCmd * 0.055, 0.3, 0.78);
+    const rollMix = clamp(
+      (this.lastTargetRoll - this.roll) * 1.15 - this.rollRate * 0.14,
+      -0.35,
+      0.35,
+    );
+    const pitchMix = clamp(
+      (this.lastTargetPitch - this.pitch) * 1.15 - this.pitchRate * 0.14,
+      -0.35,
+      0.35,
+    );
+    const ripple = Math.sin(this.time * 28) * 0.008;
+
+    s.motors[0] = clamp(base - rollMix - pitchMix + ripple, 0.14, 0.98);
+    s.motors[1] = clamp(base + rollMix - pitchMix - ripple, 0.14, 0.98);
+    s.motors[2] = clamp(base - rollMix + pitchMix - ripple, 0.14, 0.98);
+    s.motors[3] = clamp(base + rollMix + pitchMix + ripple, 0.14, 0.98);
+
+    s.rollDeg = this.roll * RAD_TO_DEG;
+    s.pitchDeg = this.pitch * RAD_TO_DEG;
     s.driftCm = Math.hypot(this.x, this.z) * 42;
 
     let status: FlightStatus;

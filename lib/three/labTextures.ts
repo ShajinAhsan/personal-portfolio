@@ -208,9 +208,15 @@ export function createMultimeterLcdTexture(anisotropy = 2): CanvasTexture {
   return tex;
 }
 
+// Precomputed Gaussian envelope for the 21-point monitor sparkline (avoids Math.exp per refresh)
+const SPARK_POINTS = 21;
+const SPARK_ENV = Float32Array.from({ length: SPARK_POINTS }, (_, i) =>
+  10 * Math.exp(-Math.abs(i - 10) * 0.06),
+);
+
 /**
  * Live workstation monitor showing split Linux/ESP32 UART terminal + firmware code.
- * Pre-bakes all static chrome/code once onto an offscreen canvas and only repaints
+ * Paints static chrome/code once directly onto the live canvas and only repaints
  * the small dynamic telemetry strip at ~0.8-1.2Hz for minimal CPU/GPU upload cost.
  */
 export function createMonitorScreenTexture(
@@ -220,35 +226,35 @@ export function createMonitorScreenTexture(
   const w = 512;
   const h = 256;
   const rx = Math.round(w * 0.54 + 12);
+  const sw = w - rx - 14;
 
-  // Static base layer painted once
-  const baseCanvas = document.createElement("canvas");
-  baseCanvas.width = w;
-  baseCanvas.height = h;
-  const bctx = baseCanvas.getContext("2d");
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
 
-  if (bctx) {
-    bctx.fillStyle = "#090c0b";
-    bctx.fillRect(0, 0, w, h);
+  if (ctx) {
+    ctx.fillStyle = "#090c0b";
+    ctx.fillRect(0, 0, w, h);
 
     // Top status bar
-    bctx.fillStyle = "#121917";
-    bctx.fillRect(0, 0, w, 22);
-    bctx.fillStyle = "#16c784";
-    bctx.fillRect(10, 8, 6, 6);
-    bctx.fillStyle = "#d9e3de";
-    bctx.font = "600 10px ui-monospace, monospace";
-    bctx.fillText("shajin@cuet-lab  ~/esp32-fc", 24, 15);
-    bctx.fillStyle = "#8a9992";
-    bctx.fillText("ALPINE 3.21 · TTYUSB0 115200", w - 186, 15);
+    ctx.fillStyle = "#121917";
+    ctx.fillRect(0, 0, w, 22);
+    ctx.fillStyle = "#16c784";
+    ctx.fillRect(10, 8, 6, 6);
+    ctx.fillStyle = "#d9e3de";
+    ctx.font = "600 10px ui-monospace, monospace";
+    ctx.fillText("shajin@cuet-lab  ~/esp32-fc", 24, 15);
+    ctx.fillStyle = "#8a9992";
+    ctx.fillText("ALPINE 3.21 · TTYUSB0 115200", w - 186, 15);
 
     // Vertical split line
-    bctx.strokeStyle = "#1f2b27";
-    bctx.lineWidth = 1.5;
-    bctx.beginPath();
-    bctx.moveTo(w * 0.54, 22);
-    bctx.lineTo(w * 0.54, h);
-    bctx.stroke();
+    ctx.strokeStyle = "#1f2b27";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.54, 22);
+    ctx.lineTo(w * 0.54, h);
+    ctx.stroke();
 
     // Left pane: C firmware editor
     const codeLines: Array<[string, string]> = [
@@ -267,19 +273,19 @@ export function createMonitorScreenTexture(
       ["static const float KD = 1.45f;", "#f7b267"],
     ];
 
-    bctx.font = "500 11px ui-monospace, monospace";
+    ctx.font = "500 11px ui-monospace, monospace";
     for (let i = 0; i < codeLines.length; i++) {
       const y = 42 + i * 15;
-      bctx.fillStyle = "#3f524b";
-      bctx.fillText(String(i + 1).padStart(2, "0"), 10, y);
-      bctx.fillStyle = codeLines[i][1];
-      bctx.fillText(codeLines[i][0], 32, y);
+      ctx.fillStyle = "#3f524b";
+      ctx.fillText(String(i + 1).padStart(2, "0"), 10, y);
+      ctx.fillStyle = codeLines[i][1];
+      ctx.fillText(codeLines[i][0], 32, y);
     }
 
     // Right pane static boot logs
-    bctx.fillStyle = "#16c784";
-    bctx.font = "600 10px ui-monospace, monospace";
-    bctx.fillText("UART SERIAL · /dev/ttyUSB0", rx, 40);
+    ctx.fillStyle = "#16c784";
+    ctx.font = "600 10px ui-monospace, monospace";
+    ctx.fillText("UART SERIAL · /dev/ttyUSB0", rx, 40);
 
     const staticLogs = [
       "[0.04] esp32-wroom boot ok",
@@ -287,34 +293,27 @@ export function createMonitorScreenTexture(
       "[0.31] gyro bias calibrated",
       "[0.45] pwm 4-ch armed (52%)",
     ];
-    bctx.font = "500 10.5px ui-monospace, monospace";
-    bctx.fillStyle = "#9db3aa";
+    ctx.font = "500 10.5px ui-monospace, monospace";
+    ctx.fillStyle = "#9db3aa";
     for (let i = 0; i < staticLogs.length; i++) {
-      bctx.fillText(staticLogs[i], rx, 60 + i * 16);
+      ctx.fillText(staticLogs[i], rx, 60 + i * 16);
     }
 
-    bctx.fillStyle = "#e6ff55";
-    bctx.fillText("[live] status: LOCKED", rx, 60 + 6 * 16);
+    ctx.fillStyle = "#e6ff55";
+    ctx.fillText("[live] status: LOCKED", rx, 60 + 6 * 16);
 
     // Sparkline border frame
-    const sw = w - rx - 14;
-    bctx.strokeStyle = "#1b2824";
-    bctx.strokeRect(rx, 190, sw, 46);
+    ctx.strokeStyle = "#1b2824";
+    ctx.strokeRect(rx, 190, sw, 46);
   }
-
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (ctx) ctx.drawImage(baseCanvas, 0, 0);
 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = anisotropy;
 
   const refreshHz = lowPower ? 0.8 : 1.2;
-  const sw = w - rx - 14;
   const sy = 190;
+  const sparkStep = (sw - 4) / (SPARK_POINTS - 1);
   let lastBucket = -1;
 
   const drawDynamic = (elapsed: number, bucket: number) => {
@@ -341,12 +340,9 @@ export function createMonitorScreenTexture(
     ctx.strokeStyle = "#16c784";
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    for (let i = 0; i <= 20; i++) {
-      const px = rx + 2 + (i / 20) * (sw - 4);
-      const py =
-        sy +
-        23 +
-        Math.sin(i * 0.48 + phase) * 10 * Math.exp(-Math.abs(i - 10) * 0.06);
+    for (let i = 0; i < SPARK_POINTS; i++) {
+      const px = rx + 2 + i * sparkStep;
+      const py = sy + 23 + Math.sin(i * 0.48 + phase) * SPARK_ENV[i];
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
@@ -427,36 +423,45 @@ export function createScopeScreenTexture(
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
+  if (ctx) ctx.drawImage(baseCanvas, 0, 0);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = anisotropy;
 
   const refreshHz = lowPower ? 2.5 : 4.0;
+  const bandY = 18;
+  const bandH = h - 36;
+  const freqScale = (Math.PI * 4) / w;
+  const ch1Mid = h * 0.42;
+  const ch2Hi = h * 0.68;
+  const ch2Lo = h * 0.82;
   let lastBucket = -1;
 
   const draw = (phase: number) => {
     if (!ctx) return;
-    ctx.drawImage(baseCanvas, 0, 0);
+    // Only restore the active graticule band (header & footer remain untouched)
+    ctx.drawImage(baseCanvas, 0, bandY, w, bandH, 0, bandY, w, bandH);
 
     // CH1: calm emerald PWM / gyro wave
     ctx.strokeStyle = "#22e39a";
     ctx.lineWidth = 2.1;
     ctx.beginPath();
     for (let x = 0; x <= w; x += 6) {
-      const t = (x / w) * Math.PI * 4 + phase;
-      const y = h * 0.42 + Math.sin(t) * 21 + Math.sin(t * 3) * 3.5;
+      const t = x * freqScale + phase;
+      const y = ch1Mid + Math.sin(t) * 21 + Math.sin(t * 3) * 3.5;
       if (x === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
 
     // CH2: slow amber square/PID pulse train
+    const pulseShift = phase * 0.18;
     ctx.strokeStyle = "#f7b267";
     ctx.lineWidth = 1.7;
     ctx.beginPath();
     for (let x = 0; x <= w; x += 6) {
-      const cyc = ((x / 46 + phase * 0.18) % 1 + 1) % 1;
-      const y = cyc < 0.38 ? h * 0.68 : h * 0.82;
+      const cyc = ((x / 46 + pulseShift) % 1 + 1) % 1;
+      const y = cyc < 0.38 ? ch2Hi : ch2Lo;
       if (x === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }

@@ -1,13 +1,12 @@
 import {
   BoxGeometry,
-  BufferGeometry,
+  type BufferGeometry,
   Color,
   CylinderGeometry,
   DoubleSide,
   ExtrudeGeometry,
   Group,
   InstancedMesh,
-  type Material,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -21,6 +20,11 @@ import {
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { createCarbonTextures, createPcbTexture } from "./droneTextures";
+import {
+  freezeStaticMatrices,
+  mergeStaticByMaterial,
+  toMergeable,
+} from "./mergeStatic";
 import type { QualityProfile } from "./webgl";
 
 export interface RotorRig {
@@ -161,66 +165,6 @@ function createAirfoilBladeGeometry(dir: 1 | -1): BufferGeometry {
   geom.rotateX(-Math.PI / 2);
   geom.rotateX(0.24 * dir);
   return geom;
-}
-
-/** Non-indexed clone limited to the attributes every part shares, so mixed sources merge cleanly. */
-function toMergeable(src: BufferGeometry, matrix?: Matrix4): BufferGeometry {
-  const g = src.index ? src.toNonIndexed() : src.clone();
-  for (const name of Object.keys(g.attributes)) {
-    if (name !== "position" && name !== "normal" && name !== "uv") {
-      g.deleteAttribute(name);
-    }
-  }
-  g.clearGroups();
-  if (matrix) g.applyMatrix4(matrix);
-  return g;
-}
-
-/**
- * Collapses every static (non-animated) mesh under `root` into one mesh per material.
- * The procedural drone is ~60 tiny meshes; draw-call count, not triangles, is what
- * hurts low-end GPUs and the per-frame matrix traversal on weak CPUs.
- */
-function mergeStaticMeshes(
-  root: Group,
-  dynamic: ReadonlySet<Object3D>,
-): BufferGeometry[] {
-  root.updateMatrixWorld(true);
-  const rootInv = new Matrix4().copy(root.matrixWorld).invert();
-  const rel = new Matrix4();
-
-  const victims: Mesh[] = [];
-  root.traverse((obj) => {
-    const mesh = obj as Mesh;
-    if (!mesh.isMesh || (obj as InstancedMesh).isInstancedMesh) return;
-    if (Array.isArray(mesh.material)) return;
-    for (let p: Object3D | null = obj; p && p !== root; p = p.parent) {
-      if (dynamic.has(p)) return;
-    }
-    victims.push(mesh);
-  });
-
-  const buckets = new Map<Material, BufferGeometry[]>();
-  for (const mesh of victims) {
-    rel.multiplyMatrices(rootInv, mesh.matrixWorld);
-    const mat = mesh.material as Material;
-    const list = buckets.get(mat) ?? [];
-    list.push(toMergeable(mesh.geometry, rel));
-    buckets.set(mat, list);
-    mesh.removeFromParent();
-  }
-
-  const merged: BufferGeometry[] = [];
-  for (const [mat, parts] of buckets) {
-    const geom = mergeGeometries(parts, false);
-    for (const p of parts) p.dispose();
-    if (!geom) continue;
-    const mesh = new Mesh(geom, mat);
-    mesh.matrixAutoUpdate = false;
-    root.add(mesh);
-    merged.push(geom);
-  }
-  return merged;
 }
 
 export function buildRealisticDrone(
@@ -364,31 +308,28 @@ export function buildRealisticDrone(
   const imuLedMat = track(new MeshBasicMaterial({ color: 0xe6ff55 }));
 
   // ── 1. Chamfered Carbon-Fiber Bottom & Top CNC Chassis Plates ──
+  // Static part geometries are merged & disposed immediately by mergeStaticByMaterial.
   const bottomShape = createChamferedDeckShape(0.32, 0.48, 0.16, 0.14, 0.26);
-  const bottomGeom = track(
-    new ExtrudeGeometry(bottomShape, {
-      depth: 0.022,
-      bevelEnabled: true,
-      bevelThickness: 0.006,
-      bevelSize: 0.006,
-      bevelSegments: 2,
-    }),
-  );
+  const bottomGeom = new ExtrudeGeometry(bottomShape, {
+    depth: 0.022,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.006,
+    bevelSegments: 2,
+  });
   bottomGeom.rotateX(Math.PI / 2);
   const bottomPlate = new Mesh(bottomGeom, carbonMat);
   bottomPlate.position.y = -0.03;
   bodyGroup.add(bottomPlate);
 
   const topShape = createChamferedDeckShape(0.24, 0.4, 0.13, 0.12, 0.22);
-  const topGeom = track(
-    new ExtrudeGeometry(topShape, {
-      depth: 0.018,
-      bevelEnabled: true,
-      bevelThickness: 0.005,
-      bevelSize: 0.005,
-      bevelSegments: 2,
-    }),
-  );
+  const topGeom = new ExtrudeGeometry(topShape, {
+    depth: 0.018,
+    bevelEnabled: true,
+    bevelThickness: 0.005,
+    bevelSize: 0.005,
+    bevelSegments: 2,
+  });
   topGeom.rotateX(Math.PI / 2);
   const topPlate = new Mesh(topGeom, carbonMat);
   topPlate.position.y = 0.15;
@@ -396,14 +337,14 @@ export function buildRealisticDrone(
 
   // Recessed top silicone grip pad with subtle lime index bar
   const gripPad = new Mesh(
-    track(new BoxGeometry(0.28, 0.007, 0.34)),
+    new BoxGeometry(0.28, 0.007, 0.34),
     matteRubberMat,
   );
   gripPad.position.set(0, 0.155, -0.02);
   bodyGroup.add(gripPad);
 
   const canopyStripe = new Mesh(
-    track(new BoxGeometry(0.22, 0.009, 0.055)),
+    new BoxGeometry(0.22, 0.009, 0.055),
     limeStrapMat,
   );
   canopyStripe.position.set(0, 0.158, 0.08);
@@ -435,34 +376,34 @@ export function buildRealisticDrone(
   // ── 3. Detailed Electronics Stack (4-in-1 ESC + Emerald FC PCB + ESP32 + MPU6050) ──
   // Lower 4-in-1 ESC heatsink slab
   const escBoard = new Mesh(
-    track(new BoxGeometry(0.36, 0.02, 0.36)),
+    new BoxGeometry(0.36, 0.02, 0.36),
     anodizedDarkMat,
   );
   escBoard.position.set(0, -0.008, -0.01);
   bodyGroup.add(escBoard);
 
   // Upper Flight Controller PCB with procedural silkscreen & gold vias
-  const fcPcb = new Mesh(track(new BoxGeometry(0.38, 0.018, 0.38)), pcbMat);
+  const fcPcb = new Mesh(new BoxGeometry(0.38, 0.018, 0.38), pcbMat);
   fcPcb.position.set(0, 0.038, -0.01);
   bodyGroup.add(fcPcb);
 
   // ESP32-WROOM-32 module (dark substrate + brushed nickel RF shield + side USB-C port)
   const espBase = new Mesh(
-    track(new BoxGeometry(0.17, 0.01, 0.24)),
+    new BoxGeometry(0.17, 0.01, 0.24),
     anodizedDarkMat,
   );
   espBase.position.set(0, 0.052, -0.06);
   bodyGroup.add(espBase);
 
   const espShield = new Mesh(
-    track(new BoxGeometry(0.155, 0.028, 0.17)),
+    new BoxGeometry(0.155, 0.028, 0.17),
     shieldNickelMat,
   );
   espShield.position.set(0, 0.07, -0.08);
   bodyGroup.add(espShield);
 
   const usbPort = new Mesh(
-    track(new BoxGeometry(0.036, 0.022, 0.075)),
+    new BoxGeometry(0.036, 0.022, 0.075),
     anodizedTitaniumMat,
   );
   usbPort.position.set(0.185, 0.055, 0.02);
@@ -470,14 +411,14 @@ export function buildRealisticDrone(
 
   // MPU6050 6-axis IMU sensor IC at center of gravity + heartbeat LED
   const mpuBoard = new Mesh(
-    track(new BoxGeometry(0.11, 0.012, 0.11)),
+    new BoxGeometry(0.11, 0.012, 0.11),
     anodizedDarkMat,
   );
   mpuBoard.position.set(0, 0.054, 0.095);
   bodyGroup.add(mpuBoard);
 
   const mpuDie = new Mesh(
-    track(new BoxGeometry(0.056, 0.014, 0.056)),
+    new BoxGeometry(0.056, 0.014, 0.056),
     matteRubberMat,
   );
   mpuDie.position.set(0, 0.065, 0.095);
@@ -488,7 +429,7 @@ export function buildRealisticDrone(
   bodyGroup.add(imuLed);
 
   // ── 4. Front Machined FPV Camera Cage + Multi-Element Coated Lens ──
-  const camPlateGeom = track(new BoxGeometry(0.016, 0.155, 0.14));
+  const camPlateGeom = new BoxGeometry(0.016, 0.155, 0.14);
   for (const side of [-1, 1]) {
     const camPlate = new Mesh(camPlateGeom, anodizedTitaniumMat);
     camPlate.position.set(side * 0.108, 0.044, 0.34);
@@ -496,14 +437,14 @@ export function buildRealisticDrone(
   }
 
   const camBody = new Mesh(
-    track(new BoxGeometry(0.175, 0.145, 0.13)),
+    new BoxGeometry(0.175, 0.145, 0.13),
     anodizedDarkMat,
   );
   camBody.position.set(0, 0.044, 0.33);
   bodyGroup.add(camBody);
 
   const lensBarrel = new Mesh(
-    track(new CylinderGeometry(0.056, 0.064, 0.11, seg)),
+    new CylinderGeometry(0.056, 0.064, 0.11, seg),
     anodizedDarkMat,
   );
   lensBarrel.rotation.x = Math.PI / 2;
@@ -511,14 +452,14 @@ export function buildRealisticDrone(
   bodyGroup.add(lensBarrel);
 
   const lensRing = new Mesh(
-    track(new TorusGeometry(0.056, 0.006, 8, seg)),
+    new TorusGeometry(0.056, 0.006, 8, seg),
     anodizedTitaniumMat,
   );
   lensRing.position.set(0, 0.044, 0.478);
   bodyGroup.add(lensRing);
 
   const lensGlass = new Mesh(
-    track(new SphereGeometry(0.048, seg, Math.max(8, Math.floor(seg * 0.6)))),
+    new SphereGeometry(0.048, seg, Math.max(8, Math.floor(seg * 0.6))),
     lensGlassMat,
   );
   lensGlass.scale.set(1, 1, 0.4);
@@ -532,27 +473,27 @@ export function buildRealisticDrone(
   bodyGroup.add(antGroup);
 
   const antBase = new Mesh(
-    track(new CylinderGeometry(0.024, 0.028, 0.05, 10)),
+    new CylinderGeometry(0.024, 0.028, 0.05, 10),
     brassMat,
   );
   antGroup.add(antBase);
 
   const antStem = new Mesh(
-    track(new CylinderGeometry(0.011, 0.011, 0.32, 8)),
+    new CylinderGeometry(0.011, 0.011, 0.32, 8),
     matteRubberMat,
   );
   antStem.position.y = 0.17;
   antGroup.add(antStem);
 
   const antDome = new Mesh(
-    track(new CylinderGeometry(0.042, 0.036, 0.075, seg)),
+    new CylinderGeometry(0.042, 0.036, 0.075, seg),
     anodizedDarkMat,
   );
   antDome.position.y = 0.35;
   antGroup.add(antDome);
 
   const antCap = new Mesh(
-    track(new SphereGeometry(0.042, seg, 10)),
+    new SphereGeometry(0.042, seg, 10),
     anodizedDarkMat,
   );
   antCap.scale.set(1, 0.55, 1);
@@ -560,7 +501,7 @@ export function buildRealisticDrone(
   antGroup.add(antCap);
 
   const antRing = new Mesh(
-    track(new TorusGeometry(0.041, 0.005, 6, seg)),
+    new TorusGeometry(0.041, 0.005, 6, seg),
     navRearMat,
   );
   antRing.rotation.x = Math.PI / 2;
@@ -569,21 +510,19 @@ export function buildRealisticDrone(
 
   // ── 6. Underslung Rounded 4S LiPo Battery + Dual Straps + XT60 Connector ──
   const lipoShape = createRoundedRectShape(0.32, 0.145, 0.028);
-  const lipoGeom = track(
-    new ExtrudeGeometry(lipoShape, {
-      depth: 0.56,
-      bevelEnabled: true,
-      bevelThickness: 0.012,
-      bevelSize: 0.01,
-      bevelSegments: 2,
-    }),
-  );
+  const lipoGeom = new ExtrudeGeometry(lipoShape, {
+    depth: 0.56,
+    bevelEnabled: true,
+    bevelThickness: 0.012,
+    bevelSize: 0.01,
+    bevelSegments: 2,
+  });
   lipoGeom.translate(0, 0, -0.28);
   const battery = new Mesh(lipoGeom, batteryWrapMat);
   battery.position.set(0, -0.145, -0.02);
   bodyGroup.add(battery);
 
-  const strapGeom = track(new BoxGeometry(0.35, 0.168, 0.068));
+  const strapGeom = new BoxGeometry(0.35, 0.168, 0.068);
   for (const zOff of [-0.14, 0.1]) {
     const strap = new Mesh(strapGeom, limeStrapMat);
     strap.position.set(0, -0.142, zOff);
@@ -592,14 +531,14 @@ export function buildRealisticDrone(
 
   // Yellow XT60 plug + power lead tucked at rear
   const xt60 = new Mesh(
-    track(new BoxGeometry(0.07, 0.042, 0.09)),
+    new BoxGeometry(0.07, 0.042, 0.09),
     xt60YellowMat,
   );
   xt60.position.set(0.08, -0.09, -0.35);
   xt60.rotation.y = 0.32;
   bodyGroup.add(xt60);
 
-  const leadGeom = track(new CylinderGeometry(0.012, 0.012, 0.14, 8));
+  const leadGeom = new CylinderGeometry(0.012, 0.012, 0.14, 8);
   const posLead = new Mesh(leadGeom, wireRedMat);
   posLead.position.set(0.055, -0.055, -0.27);
   posLead.rotation.x = 1.15;
@@ -607,9 +546,9 @@ export function buildRealisticDrone(
   bodyGroup.add(posLead);
 
   // ── 7. Carbon Landing Skids with Rubber Shock Pads ──
-  const skidStrutGeom = track(new CylinderGeometry(0.013, 0.016, 0.25, 8));
-  const skidRailGeom = track(new CylinderGeometry(0.015, 0.015, 0.68, 10));
-  const skidTipGeom = track(new CylinderGeometry(0.02, 0.02, 0.05, 8));
+  const skidStrutGeom = new CylinderGeometry(0.013, 0.016, 0.25, 8);
+  const skidRailGeom = new CylinderGeometry(0.015, 0.015, 0.68, 10);
+  const skidTipGeom = new CylinderGeometry(0.02, 0.02, 0.05, 8);
   for (const side of [-1, 1]) {
     const rail = new Mesh(skidRailGeom, anodizedDarkMat);
     rail.rotation.x = Math.PI / 2;
@@ -647,15 +586,13 @@ export function buildRealisticDrone(
 
   const armLen = Math.hypot(0.82, 0.68);
   const armShape = createTaperedArmShape(armLen);
-  const armGeom = track(
-    new ExtrudeGeometry(armShape, {
-      depth: 0.028,
-      bevelEnabled: true,
-      bevelThickness: 0.005,
-      bevelSize: 0.005,
-      bevelSegments: 2,
-    }),
-  );
+  const armGeom = new ExtrudeGeometry(armShape, {
+    depth: 0.028,
+    bevelEnabled: true,
+    bevelThickness: 0.005,
+    bevelSize: 0.005,
+    bevelSegments: 2,
+  });
   // Orient arm flat in XZ plane pointing along +Z
   armGeom.rotateX(Math.PI / 2);
 
@@ -665,7 +602,7 @@ export function buildRealisticDrone(
   const bellGeom = track(new CylinderGeometry(0.098, 0.104, 0.072, seg));
   const crownRingGeom = track(new TorusGeometry(0.088, 0.009, 8, seg));
   const locknutGeom = track(new CylinderGeometry(0.022, 0.032, 0.044, 6)); // Hex M5 flange nut!
-  const wireGeom = track(new CylinderGeometry(0.013, 0.013, armLen * 0.72, 6));
+  const wireGeom = new CylinderGeometry(0.013, 0.013, armLen * 0.72, 6);
 
   const motorBaseInst = track(new InstancedMesh(motorBaseGeom, anodizedDarkMat, 4));
   const statorInst = track(new InstancedMesh(statorGeom, copperMat, 4));
@@ -688,9 +625,9 @@ export function buildRealisticDrone(
   }
 
   // Shared rotor geometries (proper outward normals for CW & CCW blades)
-  const bladeCwGeom = track(createAirfoilBladeGeometry(1));
-  const bladeCcwGeom = track(createAirfoilBladeGeometry(-1));
-  const propHubGeom = track(new CylinderGeometry(0.038, 0.042, 0.032, Math.min(seg, 12)));
+  const bladeCwGeom = createAirfoilBladeGeometry(1);
+  const bladeCcwGeom = createAirfoilBladeGeometry(-1);
+  const propHubGeom = new CylinderGeometry(0.038, 0.042, 0.032, Math.min(seg, 12));
   // Hub + 3 pitched blades fused into one geometry per spin direction:
   // 1 draw call per rotor instead of 4.
   const buildPropGeom = (blade: BufferGeometry) => {
@@ -710,8 +647,8 @@ export function buildRealisticDrone(
   bladeCcwGeom.dispose();
   propHubGeom.dispose();
   const propDiscGeom = track(new PlaneGeometry(0.94, 0.94));
-  const ledBezelGeom = track(new CylinderGeometry(0.028, 0.032, 0.02, 10));
-  const ledDomeGeom = track(new SphereGeometry(0.022, 10, 8));
+  const ledBezelGeom = new CylinderGeometry(0.028, 0.032, 0.02, 10);
+  const ledDomeGeom = new SphereGeometry(0.022, 10, 8);
   const thrustRingGeom = track(new TorusGeometry(0.34, 0.011, 8, Math.max(20, seg)));
 
   const rotors: RotorRig[] = [];
@@ -856,19 +793,12 @@ export function buildRealisticDrone(
   boltInst.instanceMatrix.needsUpdate = true;
   bodyGroup.add(boltInst);
 
-  // ~60 static meshes → ~15 (one per material). Source geometries are freed right away.
-  const staticSources = new Set<BufferGeometry>();
-  bodyGroup.traverse((o) => {
-    const m = o as Mesh;
-    if (m.isMesh && !(o as InstancedMesh).isInstancedMesh) staticSources.add(m.geometry);
-  });
-  for (const g of mergeStaticMeshes(bodyGroup, dynamicParts)) track(g);
-  const stillUsed = new Set<BufferGeometry>();
-  bodyGroup.traverse((o) => {
-    const m = o as Mesh;
-    if (m.isMesh) stillUsed.add(m.geometry);
-  });
-  for (const g of staticSources) if (!stillUsed.has(g)) g.dispose();
+  // ~60 static meshes → ~15 (one per material) in a single O(V) pass; source geometries are freed right away.
+  for (const g of mergeStaticByMaterial(bodyGroup, dynamicParts)) track(g);
+  // Freeze local matrices on all static child meshes & instanced parts (only bodyGroup & dynamicParts move).
+  const animatedNodes = new Set<Object3D>(dynamicParts);
+  animatedNodes.add(bodyGroup);
+  freezeStaticMatrices(bodyGroup, animatedNodes);
 
   const carbonLightCol = new Color("#b8b8b0");
   const carbonDarkCol = new Color("#dadad4");

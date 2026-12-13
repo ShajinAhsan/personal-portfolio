@@ -52,19 +52,8 @@ export default function DroneLab3D({ fallback }: { fallback: ReactNode }) {
   const rollTextRef = useRef<HTMLSpanElement>(null);
   const pitchTextRef = useRef<HTMLSpanElement>(null);
   const driftTextRef = useRef<HTMLSpanElement>(null);
-  const motorBarRefs = useRef<(HTMLSpanElement | null)[]>([
-    null,
-    null,
-    null,
-    null,
-  ]);
+  const motorBarRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const traceCanvasRef = useRef<HTMLCanvasElement>(null);
-  const traceCtxRef = useRef<CanvasRenderingContext2D | null>(null);
-  const traceBufferRef = useRef<Float32Array>(new Float32Array(TRACE_SAMPLES));
-  const traceHeadRef = useRef(0);
-  const lastHudPaintRef = useRef(0);
-  const lastMotorScaleRef = useRef<string[]>(["", "", "", ""]);
-  const lastHudTextRef = useRef<[string, string, string]>(["", "", ""]);
 
   const [webglReady, setWebglReady] = useState(false);
   const [status, setStatus] = useState<FlightStatus>("locked");
@@ -91,6 +80,12 @@ export default function DroneLab3D({ fallback }: { fallback: ReactNode }) {
     let cancelled = false;
     let mounted = false;
     let inView = false;
+    let traceCtx: CanvasRenderingContext2D | null = null;
+    const traceBuffer = new Float32Array(TRACE_SAMPLES);
+    let traceHead = 0;
+    let lastHudPaint = 0;
+    const lastMotorScale = ["", "", "", ""];
+    const lastHudText: [string, string, string] = ["", "", ""];
 
     const syncActive = () => {
       handleRef.current?.setActive(inView && !document.hidden);
@@ -99,21 +94,20 @@ export default function DroneLab3D({ fallback }: { fallback: ReactNode }) {
     const drawTrace = (rollDeg: number) => {
       const canvas = traceCanvasRef.current;
       if (!canvas) return;
-      let ctx = traceCtxRef.current;
-      if (!ctx || ctx.canvas !== canvas) {
-        ctx = canvas.getContext("2d", { alpha: true });
-        traceCtxRef.current = ctx;
+      if (!traceCtx || traceCtx.canvas !== canvas) {
+        traceCtx = canvas.getContext("2d", { alpha: true });
       }
+      const ctx = traceCtx;
       if (!ctx) return;
 
-      const buf = traceBufferRef.current;
-      const head = traceHeadRef.current;
-      buf[head] = rollDeg;
-      traceHeadRef.current = (head + 1) % TRACE_SAMPLES;
+      traceBuffer[traceHead] = rollDeg;
+      traceHead = (traceHead + 1) % TRACE_SAMPLES;
 
       const w = canvas.width;
       const h = canvas.height;
       const mid = h * 0.5;
+      const stepX = w / (TRACE_SAMPLES - 1);
+      const scaleY = (mid - 3) / 32;
       ctx.clearRect(0, 0, w, h);
 
       ctx.strokeStyle = isDarkRef.current
@@ -129,10 +123,11 @@ export default function DroneLab3D({ fallback }: { fallback: ReactNode }) {
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       for (let i = 0; i < TRACE_SAMPLES; i++) {
-        const idx = (traceHeadRef.current + i) % TRACE_SAMPLES;
-        const val = Math.max(-32, Math.min(32, buf[idx]));
-        const x = (i / (TRACE_SAMPLES - 1)) * w;
-        const y = mid - (val / 32) * (mid - 3);
+        const idx = (traceHead + i) % TRACE_SAMPLES;
+        const raw = traceBuffer[idx];
+        const val = raw < -32 ? -32 : raw > 32 ? 32 : raw;
+        const x = i * stepX;
+        const y = mid - val * scaleY;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -141,23 +136,22 @@ export default function DroneLab3D({ fallback }: { fallback: ReactNode }) {
 
     const setText = (el: HTMLElement | null, slot: 0 | 1 | 2, text: string) => {
       // Skip identical writes: textContent always invalidates layout
-      if (!el || lastHudTextRef.current[slot] === text) return;
-      lastHudTextRef.current[slot] = text;
+      if (!el || lastHudText[slot] === text) return;
+      lastHudText[slot] = text;
       el.textContent = text;
     };
 
     const onTelemetry = (s: TelemetrySnapshot) => {
       const now = performance.now();
-      if (now - lastHudPaintRef.current < HUD_INTERVAL_MS) return;
-      lastHudPaintRef.current = now;
+      if (now - lastHudPaint < HUD_INTERVAL_MS) return;
+      lastHudPaint = now;
 
-      const lastScales = lastMotorScaleRef.current;
       for (let i = 0; i < 4; i++) {
         const bar = motorBarRefs.current[i];
         if (!bar) continue;
         const scale = s.motors[i].toFixed(2);
-        if (scale !== lastScales[i]) {
-          lastScales[i] = scale;
+        if (scale !== lastMotorScale[i]) {
+          lastMotorScale[i] = scale;
           bar.style.transform = `scaleX(${scale})`;
         }
       }
@@ -270,6 +264,7 @@ export default function DroneLab3D({ fallback }: { fallback: ReactNode }) {
           style={{ borderColor: "var(--line)" }}
         >
           <div
+            data-pause=""
             className="inline-flex w-fit items-center gap-2 rounded-full border px-2.5 py-1"
             style={{
               borderColor: `color-mix(in srgb, ${meta.textStyle} 38%, var(--line))`,

@@ -14,6 +14,7 @@ function Node({ node }: { node: LearningNode }) {
     <div className="relative">
       {node.status === "now" && (
         <span
+          data-pause=""
           className={`${dot} animate-ping`}
           style={{ background: node.color, opacity: 0.6 }}
           aria-hidden="true"
@@ -54,7 +55,10 @@ function Node({ node }: { node: LearningNode }) {
           <span className="mono mr-1 inline-flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase text-(--text-2)">
             {node.status === "now" ? (
               <>
-                <span className="h-1.5 w-1.5 rounded-full bg-[#FFBD2E] animate-pulse" />{" "}
+                <span
+                  data-pause=""
+                  className="h-1.5 w-1.5 rounded-full bg-[#FFBD2E] animate-pulse"
+                />{" "}
                 unlocking
               </>
             ) : (

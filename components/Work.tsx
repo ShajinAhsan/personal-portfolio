@@ -34,7 +34,10 @@ function WeatherProject() {
           <span className="mono whitespace-nowrap text-[10px] tracking-[0.2em] uppercase text-(--text-2)">
             Live since <time dateTime={p.year}>{p.year}</time>
           </span>
-          <span className="ml-auto shrink-0 inline-flex items-center gap-1.5 mono text-[9px] px-2 py-1 rounded-full bg-[#16C784] text-black">
+          <span
+            data-pause=""
+            className="ml-auto shrink-0 inline-flex items-center gap-1.5 mono text-[9px] px-2 py-1 rounded-full bg-[#16C784] text-black"
+          >
             <span className="h-1 w-1 rounded-full bg-black/75 animate-pulse" />{" "}
             LIVE
           </span>

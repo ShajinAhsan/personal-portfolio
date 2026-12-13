@@ -11,8 +11,9 @@ const cameras = ["Front", "Left", "Right", "Rear"];
 
 function DashcamPreview() {
   return (
-    <div data-pause=""
-      className="relative min-h-55 md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7"
+    <div
+      data-pause=""
+      className="relative min-h-55 md:min-h-0 p-3 bg-[#0F0F0E] md:col-span-7 [contain:layout_style_paint]"
       aria-hidden="true"
     >
       <div

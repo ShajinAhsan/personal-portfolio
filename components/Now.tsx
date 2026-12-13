@@ -17,7 +17,10 @@ export default function Now() {
               className="inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[10px]"
               style={{ borderColor: "var(--line)", background: "var(--card)" }}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-(--bd-green) animate-pulse" />
+              <span
+                data-pause=""
+                className="h-1.5 w-1.5 rounded-full bg-(--bd-green) animate-pulse"
+              />
               Currently • {now.label}
             </span>
           </div>

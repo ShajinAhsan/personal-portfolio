@@ -177,16 +177,27 @@ function smoothPath(pts: number[][]) {
   return `${d} L${last[0]} ${last[1]}`;
 }
 
+const DRIFT_TRACE_X = 540;
+const DRIFT_TRACE_Y = 424;
+const DRIFT_TRACE_X0 = DRIFT_TRACE_X + 68;
+const DRIFT_TRACE_W = 120;
+const DRIFT_TRACE_H = 26;
+const DRIFT_TRACE_MID = DRIFT_TRACE_Y - 3;
+const DRIFT_TRACE_PATH = smoothPath(
+  driftReadings.map((v, i) => [
+    DRIFT_TRACE_X0 + KEY_TIMES[i] * DRIFT_TRACE_W,
+    DRIFT_TRACE_MID - v * (DRIFT_TRACE_H / 2 - 2),
+  ]),
+);
+
 // Same slot as GaugeRow: label on the left, a small live graph in the track area
-function DriftTrace({ x, y, label }: { x: number; y: number; label: string }) {
-  const x0 = x + 68,
-    w = 120,
-    h = 26,
-    mid = y - 3;
-  const pts = driftReadings.map((v, i) => [
-    x0 + KEY_TIMES[i] * w,
-    mid - v * (h / 2 - 2),
-  ]);
+function DriftTrace({ label }: { label: string }) {
+  const x = DRIFT_TRACE_X;
+  const y = DRIFT_TRACE_Y;
+  const x0 = DRIFT_TRACE_X0;
+  const w = DRIFT_TRACE_W;
+  const h = DRIFT_TRACE_H;
+  const mid = DRIFT_TRACE_MID;
   return (
     <g>
       <text
@@ -229,7 +240,7 @@ function DriftTrace({ x, y, label }: { x: number; y: number; label: string }) {
         strokeOpacity="0.25"
       />
       <path
-        d={smoothPath(pts)}
+        d={DRIFT_TRACE_PATH}
         clipPath="url(#fl-drift-clip)"
         fill="none"
         strokeWidth="1.8"
@@ -604,7 +615,7 @@ export default function DroneScene() {
 
         {/* Telemetry */}
         <GaugeRow x={270} y={424} label="ROLL" readings={rollReadings} />
-        <DriftTrace x={540} y={424} label="DRIFT" />
+        <DriftTrace label="DRIFT" />
       </g>
 
       {/* Still frame for visitors who prefer reduced motion */}
