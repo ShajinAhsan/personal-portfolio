@@ -3,7 +3,7 @@ import { getProject, projectCount } from "@/data/projects";
 import { ExternalLink } from "lucide-react";
 import { Suspense } from "react";
 import AttendanceCard from "./AttendanceCard";
-import DashcamCard from "./DashcamCard";
+import AutonomousCarCard from "./AutonomousCarCard";
 import DroneCard from "./DroneCard";
 import GoLinuxCard from "./GoLinuxCard";
 import { GithubIcon } from "./Icons";
@@ -156,7 +156,7 @@ export default function Work() {
       <GoLinuxCard project={getProject("07")} />
       <WeatherProject />
       <DroneCard project={getProject("03")} />
-      <DashcamCard project={getProject("02")} />
+      <AutonomousCarCard project={getProject("02")} />
       <LineFollowerCard project={getProject("05")} />
       <SocketCard project={getProject("04")} />
       <AttendanceCard project={getProject("06")} />

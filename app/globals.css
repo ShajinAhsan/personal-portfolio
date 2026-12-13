@@ -1276,6 +1276,8 @@ body {
   .sk-plug,
   .sk-label,
   .sk-led,
+  .lt-in,
+  .lt-signal,
   .tux-travel,
   .tux-crouch,
   .tux-waddle,
@@ -1294,7 +1296,28 @@ body {
   .tux-cursor,
   .tux-react-drop,
   .tux-react-pick,
-  .tux-prompt-glow
+  .tux-prompt-glow,
+  .av-truck-move,
+  .av-car-move,
+  .av-ped-move,
+  .av-brake-flare,
+  .av-box-blink,
+  .av-d0,
+  .av-d1,
+  .av-d2,
+  .av-scan-0,
+  .av-scan-1,
+  .av-scan-2,
+  .av-scan-3,
+  .av-det-0,
+  .av-det-1,
+  .av-det-2,
+  .av-det-3,
+  .av-bar-0,
+  .av-bar-1,
+  .av-bar-2,
+  .av-st-scan,
+  .av-st-lock
 ) {
   animation-play-state: paused !important;
   will-change: auto !important;
@@ -1685,6 +1708,52 @@ body {
   .sk-label,
   .sk-led {
     animation: none;
+  }
+}
+
+/* ── Skill tree progression animations (Learning) ── */
+@keyframes lt-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lt-signal {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.lt-in {
+  animation: lt-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lt-signal {
+  animation: lt-signal 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-in,
+  .lt-signal {
+    animation: none;
+  }
+
+  .lt-signal {
+    opacity: 0;
   }
 }
 
@@ -2342,6 +2411,547 @@ body {
   .tux-react-drop,
   .tux-react-pick,
   .tux-prompt-glow {
+    animation: none;
+  }
+}
+
+/* ── Autonomous car perception demo (AutonomousCarCard) ──
+   One 12s loop: grounded intersection scene where truck, sedan, and pedestrian move naturally
+   while blinking object-detection trackers stay locked onto each actor.
+   Base styles show the full locked state so reduced-motion visitors still see every detection clearly. */
+.av-truck-move {
+  transform-box: view-box;
+  transform-origin: 108px 116px;
+  animation: av-truck-move 12s linear infinite;
+  will-change: transform, opacity;
+}
+
+.av-car-move {
+  transform-box: view-box;
+  transform-origin: 207px 131px;
+  animation: av-car-move 12s linear infinite;
+  will-change: transform, opacity;
+}
+
+.av-ped-move {
+  transform-box: view-box;
+  transform-origin: 308px 150px;
+  animation: av-ped-move 12s linear infinite;
+  will-change: transform, opacity;
+}
+
+.av-brake-flare {
+  animation: av-brake-flare 12s ease-in-out infinite;
+}
+
+.av-box-blink {
+  animation: av-box-blink 1.5s ease-in-out infinite;
+}
+
+.av-d0 {
+  opacity: 1;
+  animation: av-d0 12s step-end infinite;
+}
+
+.av-d1,
+.av-d2 {
+  opacity: 0;
+}
+
+.av-d1 {
+  animation: av-d1 12s step-end infinite;
+}
+
+.av-d2 {
+  animation: av-d2 12s step-end infinite;
+}
+
+.av-scan-0,
+.av-scan-1,
+.av-scan-2,
+.av-scan-3 {
+  opacity: 0;
+}
+
+.av-scan-0 {
+  animation: av-scan-0 12s linear infinite;
+}
+
+.av-scan-1 {
+  animation: av-scan-1 12s linear infinite;
+}
+
+.av-scan-2 {
+  animation: av-scan-2 12s linear infinite;
+}
+
+.av-scan-3 {
+  animation: av-scan-3 12s linear infinite;
+}
+
+.av-det-0 {
+  animation: av-det-0 12s linear infinite;
+}
+
+.av-det-1 {
+  animation: av-det-1 12s linear infinite;
+}
+
+.av-det-2 {
+  animation: av-det-2 12s linear infinite;
+}
+
+.av-det-3 {
+  animation: av-det-3 12s linear infinite;
+}
+
+.av-bar-0 {
+  animation: av-bar-0 12s ease-out infinite;
+}
+
+.av-bar-1 {
+  animation: av-bar-1 12s ease-out infinite;
+}
+
+.av-bar-2 {
+  animation: av-bar-2 12s ease-out infinite;
+}
+
+.av-st-scan {
+  opacity: 0;
+  animation: av-st-scan 12s linear infinite;
+}
+
+.av-st-lock {
+  opacity: 1;
+  animation: av-st-lock 12s linear infinite;
+}
+
+@keyframes av-truck-move {
+  0% {
+    transform: translate(22px, -20px) scale(0.66);
+    opacity: 0;
+  }
+
+  5% {
+    transform: translate(19px, -18px) scale(0.69);
+    opacity: 1;
+  }
+
+  92% {
+    transform: translate(-36px, 20px) scale(1.12);
+    opacity: 1;
+  }
+
+  96% {
+    transform: translate(-38px, 21.5px) scale(1.14);
+    opacity: 0;
+  }
+
+  97%,
+  100% {
+    transform: translate(22px, -20px) scale(0.66);
+    opacity: 0;
+  }
+}
+
+@keyframes av-car-move {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+
+  5% {
+    transform: translate(0, -0.3px) scale(0.997);
+    opacity: 1;
+  }
+
+  92% {
+    transform: translate(0, -6px) scale(0.92);
+    opacity: 1;
+  }
+
+  96% {
+    transform: translate(0, -6.3px) scale(0.915);
+    opacity: 0;
+  }
+
+  97%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes av-ped-move {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+
+  5% {
+    transform: translate(-1px, 0);
+    opacity: 1;
+  }
+
+  20% {
+    transform: translate(-5.5px, -1px);
+    opacity: 1;
+  }
+
+  35% {
+    transform: translate(-10px, 0.5px);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate(-15px, -1px);
+    opacity: 1;
+  }
+
+  65% {
+    transform: translate(-19.5px, 0.5px);
+    opacity: 1;
+  }
+
+  80% {
+    transform: translate(-24px, -1px);
+    opacity: 1;
+  }
+
+  92% {
+    transform: translate(-27px, 0.5px);
+    opacity: 1;
+  }
+
+  96% {
+    transform: translate(-28px, 0.5px);
+    opacity: 0;
+  }
+
+  97%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes av-brake-flare {
+  0%,
+  34% {
+    opacity: 0.95;
+  }
+
+  48%,
+  92% {
+    opacity: 0.42;
+  }
+
+  100% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes av-d0 {
+  0%,
+  37% {
+    opacity: 1;
+  }
+
+  38%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes av-d1 {
+  0%,
+  37% {
+    opacity: 0;
+  }
+
+  38%,
+  67% {
+    opacity: 1;
+  }
+
+  68%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes av-d2 {
+  0%,
+  67% {
+    opacity: 0;
+  }
+
+  68%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes av-box-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.22;
+  }
+}
+
+@keyframes av-scan-0 {
+  0%,
+  7% {
+    opacity: 0;
+  }
+
+  8%,
+  14% {
+    opacity: 1;
+  }
+
+  15%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes av-scan-1 {
+  0%,
+  21% {
+    opacity: 0;
+  }
+
+  22%,
+  28% {
+    opacity: 1;
+  }
+
+  29%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes av-scan-2 {
+  0%,
+  37% {
+    opacity: 0;
+  }
+
+  38%,
+  44% {
+    opacity: 1;
+  }
+
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes av-scan-3 {
+  0%,
+  53% {
+    opacity: 0;
+  }
+
+  54%,
+  60% {
+    opacity: 1;
+  }
+
+  61%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes av-det-0 {
+  0%,
+  14% {
+    opacity: 0;
+  }
+
+  15.5%,
+  91% {
+    opacity: 1;
+  }
+
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes av-det-1 {
+  0%,
+  28% {
+    opacity: 0;
+  }
+
+  29.5%,
+  91% {
+    opacity: 1;
+  }
+
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes av-det-2 {
+  0%,
+  44% {
+    opacity: 0;
+  }
+
+  45.5%,
+  91% {
+    opacity: 1;
+  }
+
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes av-det-3 {
+  0%,
+  60% {
+    opacity: 0;
+  }
+
+  61.5%,
+  91% {
+    opacity: 1;
+  }
+
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes av-bar-0 {
+  0%,
+  6% {
+    transform: scaleX(0.35);
+  }
+
+  16%,
+  91% {
+    transform: scaleX(0.99);
+  }
+
+  96%,
+  100% {
+    transform: scaleX(0.35);
+  }
+}
+
+@keyframes av-bar-1 {
+  0%,
+  14% {
+    transform: scaleX(0.08);
+  }
+
+  18%,
+  28% {
+    transform: scaleX(0.45);
+  }
+
+  32%,
+  91% {
+    transform: scaleX(0.84);
+  }
+
+  96%,
+  100% {
+    transform: scaleX(0.08);
+  }
+}
+
+@keyframes av-bar-2 {
+  0%,
+  43% {
+    transform: scaleX(0.06);
+  }
+
+  48%,
+  91% {
+    transform: scaleX(0.91);
+  }
+
+  96%,
+  100% {
+    transform: scaleX(0.06);
+  }
+}
+
+@keyframes av-st-scan {
+  0%,
+  59% {
+    opacity: 1;
+  }
+
+  61%,
+  96% {
+    opacity: 0;
+  }
+
+  98%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes av-st-lock {
+  0%,
+  59% {
+    opacity: 0;
+  }
+
+  61%,
+  92% {
+    opacity: 1;
+  }
+
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-truck-move,
+  .av-car-move,
+  .av-ped-move,
+  .av-brake-flare,
+  .av-box-blink,
+  .av-d0,
+  .av-d1,
+  .av-d2,
+  .av-scan-0,
+  .av-scan-1,
+  .av-scan-2,
+  .av-scan-3,
+  .av-det-0,
+  .av-det-1,
+  .av-det-2,
+  .av-det-3,
+  .av-bar-0,
+  .av-bar-1,
+  .av-bar-2,
+  .av-st-scan,
+  .av-st-lock {
     animation: none;
   }
 }
