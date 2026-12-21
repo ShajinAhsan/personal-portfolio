@@ -1,6 +1,7 @@
 import { games } from "@/data/profile";
 import AboutIntro from "./AboutIntro";
 import GamesList from "./GameList";
+import MarvelEasterEgg from "./MarvelEasterEgg";
 import Skills from "./Skills";
 
 export default function About() {
@@ -72,8 +73,9 @@ export default function About() {
                   clocks out, I disappear into
                   <span className="border-b border-(--bd-green)">
                     {" "}
-                    story-driven games.
+                    story-driven games
                   </span>
+                  , and I watch <MarvelEasterEgg /> too.
                 </p>
               </AboutIntro>
             </div>

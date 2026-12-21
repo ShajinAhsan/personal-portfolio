@@ -3,6 +3,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
+import ConsoleEasterEgg from "@/components/ConsoleEasterEgg";
 import {
   serializedJsonLd,
   siteDefaultTitle,
@@ -134,6 +135,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: serializedJsonLd }}
         />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <ConsoleEasterEgg />
           {children}
         </ThemeProvider>
         {process.env.VERCEL === "1" && (
