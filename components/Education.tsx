@@ -57,9 +57,9 @@ export default function Education() {
                   </span>
                 </div>
                 <p className="mt-3 max-w-[50ch] text-[14px] leading-[1.6] text-(--text-2)">
-                  Studying Computer Science and Engineering. Core engineering +
-                  systems design + building practical projects bridging hardware
-                  and software.
+                  Doing the whole Computer Science &amp; Engineering degree —
+                  systems, algorithms, and sneaking hardware side quests into
+                  whatever free time survives exams.
                 </p>
               </div>
 
@@ -81,9 +81,8 @@ export default function Education() {
                   Higher Secondary • Science
                 </div>
                 <p className="mt-3 text-[14px] text-(--text-2)">
-                  Built the foundation — establishing first principles —
-                  analytical thinking, structural discipline, and scientific
-                  fundamentals.
+                  Where physics, math, and strict morning assemblies somehow
+                  turned into a lifelong habit of over-engineering everything.
                 </p>
               </div>
             </div>

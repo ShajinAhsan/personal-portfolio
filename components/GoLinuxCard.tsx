@@ -7,7 +7,7 @@ const PIPELINE = ["Snapshot", "v86 WASM", "virtio-console", "OPFS"];
 const SPECS = [
   { label: "RAM", value: "128 MB", accent: false },
   { label: "Boot", value: "< 1s", accent: true },
-  { label: "Disk", value: "1 GiB", accent: false },
+  { label: "Disk", value: "256 MiB", accent: false },
 ];
 
 const DATA_NODES = [
@@ -53,7 +53,7 @@ function GoLinuxPreview() {
 
             <div className="absolute inset-x-2.5 top-1/2 -translate-y-1/2 z-10 space-y-1 mono text-[6.5px] sm:text-[8px] leading-tight">
               <div className="glx-l1 text-white/60 truncate">
-                [vm] snapshot restored (9.1 MiB zstd → 128 MB RAM) · 0.7s
+                [vm] snapshot restored (5.1 MiB zstd → 128 MB RAM) · 0.7s
               </div>
               <div className="glx-l2 truncate">
                 <span className="text-[#16C784]">root@golinux</span>
@@ -74,7 +74,7 @@ function GoLinuxPreview() {
                 </span>
               </div>
               <div className="glx-l5 text-white/75 truncate">
-                Linux 6.12-virt · 1G ext4 (121 .pack bundles)
+                Linux 6.12-virt · 256M ext4 (72 .pack bundles)
               </div>
             </div>
 

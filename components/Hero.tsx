@@ -23,11 +23,12 @@ export default function Hero() {
 
       <div className="mt-7 max-w-[42ch] drop-shadow-[0_1px_12px_rgba(0,0,0,0.75)]">
         <p className="text-[20px] md:text-[23px] leading-[1.25] tracking-[-0.02em] font-medium text-white">
-          Building across Linux systems, web software, and embedded hardware.
+          I mess with Linux systems, web software, and hardware until they
+          behave.
         </p>
         <p className="mt-3.5 text-[15px] md:text-[16px] leading-[1.68] font-normal text-white/82">
-          I like understanding how things work, from simple electronics to
-          software. Still learning, still experimenting, one project at a time.
+          Half software, half electronics, mostly curiosity. I take things apart
+          to see how they work — and occasionally put them back together better.
         </p>
       </div>
     </HeroLab3D>

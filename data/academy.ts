@@ -24,13 +24,13 @@ export const academyPillars: readonly AcademyPillar[] = [
     order: "01",
     title: "Real Linux, Zero Setup",
     summary:
-      "Every session runs a real Alpine Linux 3.21 machine inside the browser via WebAssembly — no dual-booting, virtual machines, or risk to the learner's device.",
+      "Every session runs real Alpine Linux 3.21 in WebAssembly — go ahead and run rm -rf in a sandbox, your actual laptop stays completely unharmed.",
   },
   {
     order: "02",
     title: "Practice Over Lectures",
     summary:
-      "Instead of passive tutorials, students explore the filesystem across 42 progressive challenges — using real shell tools, Git, Python, and C to uncover each level's key.",
+      "No 40-minute slide decks. You poke around a real filesystem across 42 puzzles using shell tools, Git, Python, and C to hunt down each level's key.",
   },
   {
     order: "03",

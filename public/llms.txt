@@ -19,7 +19,7 @@
 ## Flagship Platforms
 
 - [GoLinux Academy](https://academy.golinux.app): Founder & Creator. Interactive, zero-setup Linux education platform running real Alpine Linux 3.21 in the browser via WebAssembly across 42 hands-on levels.
-- [GoLinux](https://golinux.app): Ultra-lightweight browser Alpine Linux 3.21 VM powered by v86 WebAssembly, xterm.js, Service Worker demand-paged `.pack` bundles, and OPFS local persistence (<1s snapshot boot, zero backend).
+- [GoLinux](https://golinux.app): Ultra-lightweight browser Alpine Linux 3.21 VM powered by v86 WebAssembly, xterm.js, ~5.1 MiB zstd snapshot boot (<1s), 256 MiB ext4 disk demand-paged across 72 hybrid Service Worker `.pack` bundles, and OPFS local persistence (zero backend).
 
 ## Selected Projects
 

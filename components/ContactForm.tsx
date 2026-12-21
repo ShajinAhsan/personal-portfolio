@@ -114,7 +114,7 @@ export default function ContactForm() {
           id="contact-message"
           name="message"
           defaultValue={state.values.message}
-          placeholder="Tell me about what you want to build — hardware, web, or systems..."
+          placeholder="Pitch your idea, ask a question, or tell me what I broke..."
           rows={5}
           required
           maxLength={5000}
@@ -146,8 +146,8 @@ export default function ContactForm() {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <div className="mono text-[11px] text-(--text-2) max-w-[28ch]">
-          Your message goes straight to my inbox, and I reply to the email you
-          sent me :)
+          Goes straight to my real inbox — no bots, no ticket numbers, just me
+          replying.
         </div>
         <button
           type="submit"
@@ -179,7 +179,7 @@ export default function ContactForm() {
             role="status"
             className="mt-5 rounded-full bg-(--accent-2) text-black px-4 py-2 mono text-[11px] tracking-widest uppercase inline-flex"
           >
-            Message sent — I&apos;ll reply to your email soon!
+            Sent! Your message survived the internet — I&apos;ll reply soon.
           </div>
         )}
         {state.status === "error" && !pending && (

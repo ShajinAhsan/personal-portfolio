@@ -54,15 +54,15 @@ export default function Academy() {
                   <span className="font-semibold text-(--text)">
                     {academy.title}
                   </span>{" "}
-                  so anyone can learn the Linux command line practically — without
-                  dual-booting, installing virtual machines, or worrying about
-                  breaking their own computer.
+                  so anyone can learn the Linux command line for real — without
+                  dual-booting, wrestling VirtualBox, or accidentally deleting
+                  Windows at 2 AM.
                 </p>
                 <p>
-                  Every lesson drops the learner into a real Alpine Linux
-                  environment inside the browser, progressing through 42 guided,
-                  hands-on challenges from first terminal commands to shell
-                  scripting, Git forensics, and C compilation.
+                  Every lesson drops you into a real Alpine Linux shell right in
+                  the browser, with 42 hands-on levels going from your very
+                  first <code>ls</code> to shell scripting, Git detective work,
+                  and compiling C.
                 </p>
               </div>
 

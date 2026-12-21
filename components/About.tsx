@@ -36,8 +36,7 @@ export default function About() {
                 id="about-title"
                 className="text-[30px] md:text-[42px] font-bold tracking-[-0.03em] leading-[0.95] max-w-[22ch]"
               >
-                A CSE student learning by building, experimenting, and
-                exploring.
+                Learning how things work — mostly by breaking them first.
               </h2>
 
               <AboutIntro extra={<GamesList games={games} />}>
@@ -51,28 +50,26 @@ export default function About() {
                     Computer Science &amp; Engineering student at CUET
                   </span>{" "}
                   from Madarganj, Jamalpur, currently living in Chittagong.
-                  I&apos;ve always enjoyed understanding how things work, and
-                  engineering gives me an opportunity to explore that interest
-                  through practical projects and continuous learning.
+                  I&apos;ve always had an unhealthy need to know what&apos;s
+                  under the hood — engineering just gave me an official excuse
+                  to wire things up and call it studying.
                 </p>
 
                 <p>
-                  I work on projects across software and hardware, from
-                  full-stack web applications using MERN and related
-                  technologies to small electronics projects with Arduino and
-                  ESP32 boards. Some of my experiments include a
-                  remote-controlled wall socket, a line-following car, and an
-                  ongoing prototype of a gyro-stabilized drone. Each project
-                  gives me something new to learn.
+                  I jump between full-stack web apps and stubborn little
+                  Arduino/ESP32 boards. That has somehow resulted in a WiFi wall
+                  socket, a line-following car, an in-browser Linux VM, and a
+                  drone that is currently negotiating with gravity. Every
+                  project teaches me something new — usually what not to plug
+                  into 5V.
                 </p>
 
                 <p>
-                  Outside of development, I enjoy using Linux and exploring
-                  different distributions, including Debian, Ubuntu, Kali,
-                  Alpine, and Arch. I&apos;m also interested in cybersecurity,
-                  DevOps,
-                  astronomy, and archaeology. In my free time, I usually unwind
-                  with
+                  When I&apos;m not debugging, I&apos;m distro-hopping across
+                  Debian, Ubuntu, Kali, Alpine, and Arch (yes, I broke my own
+                  desktop more than once). I also geek out over cybersecurity,
+                  DevOps, astronomy, and archaeology — and when my brain
+                  officially clocks out, I disappear into
                   <span className="border-b border-(--bd-green)">
                     {" "}
                     story-driven games.
