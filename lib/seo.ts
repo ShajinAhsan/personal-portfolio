@@ -5,8 +5,7 @@ import { skillGroups } from "@/data/skills";
 import { siteUrl } from "@/lib/site";
 
 export const siteName = "Shajin Ahsan Shuvo";
-export const siteDefaultTitle =
-  "Shajin Ahsan Shuvo — Linux, Web & Hardware Builder";
+export const siteDefaultTitle = "Shajin Ahsan";
 export const siteDescription =
   "Portfolio of Shajin Ahsan Shuvo, CUET CSE student and founder of GoLinux & GoLinux Academy. Building Linux systems, web software, and embedded hardware.";
 
