@@ -120,8 +120,8 @@ export default function Work() {
         </div>
         <div className="mono text-[12px] leading-normal text-(--text-2) max-w-[32ch]">
           Everything from my 2022 weather app to a browser Linux VM, computer
-          vision, and stubborn drones. Half shipped, half still on the desk —
-          all on GitHub{" "}
+          vision, and stubborn drones. Half shipped, half still sitting on the
+          desk, all on GitHub{" "}
           <a
             href={profile.github}
             target="_blank"

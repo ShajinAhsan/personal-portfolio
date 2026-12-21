@@ -90,7 +90,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: "image/jpeg",
-        alt: "Shajin Ahsan — 3D Linux and hardware engineering workbench portfolio.",
+        alt: "Shajin Ahsan's 3D Linux and hardware engineering workbench portfolio.",
       },
     ],
   },
@@ -103,7 +103,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/og-image.jpg?v=4",
-        alt: "Shajin Ahsan — 3D Linux and hardware engineering workbench portfolio.",
+        alt: "Shajin Ahsan's 3D Linux and hardware engineering workbench portfolio.",
       },
     ],
   },

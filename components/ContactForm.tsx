@@ -146,7 +146,7 @@ export default function ContactForm() {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <div className="mono text-[11px] text-(--text-2) max-w-[28ch]">
-          Goes straight to my real inbox — no bots, no ticket numbers, just me
+          Goes straight to my real inbox. No bots, no ticket numbers, just me
           replying.
         </div>
         <button
@@ -179,7 +179,7 @@ export default function ContactForm() {
             role="status"
             className="mt-5 rounded-full bg-(--accent-2) text-black px-4 py-2 mono text-[11px] tracking-widest uppercase inline-flex"
           >
-            Sent! Your message survived the internet — I&apos;ll reply soon.
+            Sent! Your message survived the internet. I&apos;ll reply soon.
           </div>
         )}
         {state.status === "error" && !pending && (

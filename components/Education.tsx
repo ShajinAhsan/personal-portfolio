@@ -57,9 +57,9 @@ export default function Education() {
                   </span>
                 </div>
                 <p className="mt-3 max-w-[50ch] text-[14px] leading-[1.6] text-(--text-2)">
-                  Doing the whole Computer Science &amp; Engineering degree —
-                  systems, algorithms, and sneaking hardware side quests into
-                  whatever free time survives exams.
+                  Doing the whole Computer Science &amp; Engineering degree,
+                  mixing systems and algorithms with whatever hardware side
+                  quests survive exam week.
                 </p>
               </div>
 

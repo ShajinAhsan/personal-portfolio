@@ -28,7 +28,7 @@ export default function Hero() {
         </p>
         <p className="mt-3.5 text-[15px] md:text-[16px] leading-[1.68] font-normal text-white/82">
           Half software, half electronics, mostly curiosity. I take things apart
-          to see how they work — and occasionally put them back together better.
+          to see how they work, and occasionally put them back together better.
         </p>
       </div>
     </HeroLab3D>

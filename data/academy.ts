@@ -24,7 +24,7 @@ export const academyPillars: readonly AcademyPillar[] = [
     order: "01",
     title: "Real Linux, Zero Setup",
     summary:
-      "Every session runs real Alpine Linux 3.21 in WebAssembly — go ahead and run rm -rf in a sandbox, your actual laptop stays completely unharmed.",
+      "Every session runs real Alpine Linux 3.21 in WebAssembly. Go ahead and run rm -rf in the sandbox, your actual laptop stays completely fine.",
   },
   {
     order: "02",

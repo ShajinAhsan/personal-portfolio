@@ -36,7 +36,7 @@ export default function About() {
                 id="about-title"
                 className="text-[30px] md:text-[42px] font-bold tracking-[-0.03em] leading-[0.95] max-w-[22ch]"
               >
-                Learning how things work — mostly by breaking them first.
+                Learning how things work, mostly by breaking them first.
               </h2>
 
               <AboutIntro extra={<GamesList games={games} />}>
@@ -51,16 +51,16 @@ export default function About() {
                   </span>{" "}
                   from Madarganj, Jamalpur, currently living in Chittagong.
                   I&apos;ve always had an unhealthy need to know what&apos;s
-                  under the hood — engineering just gave me an official excuse
-                  to wire things up and call it studying.
+                  under the hood, and engineering gave me an official excuse to
+                  wire things up and call it studying.
                 </p>
 
                 <p>
-                  I jump between full-stack web apps and stubborn little
-                  Arduino/ESP32 boards. That has somehow resulted in a WiFi wall
+                  I jump between full-stack web apps and stubborn little Arduino
+                  and ESP32 boards. That has somehow resulted in a WiFi wall
                   socket, a line-following car, an in-browser Linux VM, and a
                   drone that is currently negotiating with gravity. Every
-                  project teaches me something new — usually what not to plug
+                  project teaches me something new, usually what not to plug
                   into 5V.
                 </p>
 
@@ -68,8 +68,8 @@ export default function About() {
                   When I&apos;m not debugging, I&apos;m distro-hopping across
                   Debian, Ubuntu, Kali, Alpine, and Arch (yes, I broke my own
                   desktop more than once). I also geek out over cybersecurity,
-                  DevOps, astronomy, and archaeology — and when my brain
-                  officially clocks out, I disappear into
+                  DevOps, astronomy, and archaeology. When my brain officially
+                  clocks out, I disappear into
                   <span className="border-b border-(--bd-green)">
                     {" "}
                     story-driven games.

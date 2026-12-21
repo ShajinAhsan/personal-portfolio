@@ -54,7 +54,7 @@ export default function Academy() {
                   <span className="font-semibold text-(--text)">
                     {academy.title}
                   </span>{" "}
-                  so anyone can learn the Linux command line for real — without
+                  so anyone can learn the Linux command line for real, without
                   dual-booting, wrestling VirtualBox, or accidentally deleting
                   Windows at 2 AM.
                 </p>
