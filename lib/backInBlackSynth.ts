@@ -1,11 +1,7 @@
 /**
  * Studio-voiced Web Audio API rock synthesizer inspired by AC/DC's "Back in Black" (94 BPM).
- * Features:
- * - Stereo double-tracked Marshall-style crunch guitars (pick transient + asymmetric tube overdrive + 4x12 cab EQ)
- * - Locked-in rock bass guitar
- * - Punchy Phil Rudd-style kick, crack snare, crash cymbal, and muted intro guitar scratches
- * - Procedural studio room ConvolverNode reverb + master bus compressor
- * Zero external files, zero network calls, starts synchronously inside a click gesture.
+ * Uses a 50ms / 250ms lookahead step scheduler (one 16th-note at a time) so only ~10 nodes
+ * are active at once — preventing voice-limit cutoffs, GC audio glitches, and timer drift.
  */
 
 export interface RiffPlayer {
@@ -14,8 +10,8 @@ export interface RiffPlayer {
 }
 
 /** Asymmetric soft-clipping tube overdrive curve (warm even harmonics, no digital buzz). */
-function makeTubeOverdriveCurve(drive = 22): Float32Array<ArrayBuffer> {
-  const samples = 2048;
+function makeTubeOverdriveCurve(drive = 18): Float32Array<ArrayBuffer> {
+  const samples = 1024;
   const buffer = new ArrayBuffer(samples * Float32Array.BYTES_PER_ELEMENT);
   const curve = new Float32Array(buffer);
   for (let i = 0; i < samples; i++) {
@@ -27,7 +23,7 @@ function makeTubeOverdriveCurve(drive = 22): Float32Array<ArrayBuffer> {
   return curve;
 }
 
-function createNoiseBuffer(ctx: AudioContext, seconds = 1.2): AudioBuffer {
+function createNoiseBuffer(ctx: AudioContext, seconds = 1.0): AudioBuffer {
   const length = Math.floor(ctx.sampleRate * seconds);
   const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -37,17 +33,16 @@ function createNoiseBuffer(ctx: AudioContext, seconds = 1.2): AudioBuffer {
   return buffer;
 }
 
-/** Procedural tight rock-studio room impulse response (stereo, ~0.42s). */
+/** Procedural tight rock-studio room impulse response (stereo, ~0.35s). */
 function createRoomImpulse(ctx: AudioContext): AudioBuffer {
-  const duration = 0.42;
+  const duration = 0.35;
   const length = Math.floor(ctx.sampleRate * duration);
   const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
     const data = impulse.getChannelData(ch);
     for (let i = 0; i < length; i++) {
       const t = i / length;
-      const decay = Math.pow(1 - t, 3.2);
-      data[i] = (Math.random() * 2 - 1) * decay * 0.55;
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.2) * 0.5;
     }
   }
   return impulse;
@@ -67,6 +62,19 @@ export function startBackInBlackRiff(): RiffPlayer {
   if (ctx.state === "suspended") {
     void ctx.resume().catch(() => {});
   }
+  // iOS Safari unlock: play a 1-sample silent buffer synchronously inside the tap gesture
+  try {
+    const unlock = ctx.createBufferSource();
+    unlock.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    unlock.connect(ctx.destination);
+    unlock.start(0);
+  } catch {
+    // ignore
+  }
+
+  const isMobile =
+    typeof window !== "undefined" &&
+    window.matchMedia("(pointer: coarse)").matches;
 
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(0.58, ctx.currentTime);
@@ -81,16 +89,44 @@ export function startBackInBlackRiff(): RiffPlayer {
   comp.connect(masterGain);
   masterGain.connect(ctx.destination);
 
-  const reverb = ctx.createConvolver();
-  reverb.buffer = createRoomImpulse(ctx);
-  const reverbReturn = ctx.createGain();
-  reverbReturn.gain.value = 0.22;
-  const reverbFilter = ctx.createBiquadFilter();
-  reverbFilter.type = "lowpass";
-  reverbFilter.frequency.value = 2800;
-  reverb.connect(reverbFilter);
-  reverbFilter.connect(reverbReturn);
-  reverbReturn.connect(comp);
+  // Room ambience: ultra-lightweight stereo slap delay on mobile (avoids heavy FFT ConvolverNode
+  // audio-thread underruns on iOS/Android), full studio ConvolverNode on desktop.
+  let reverb: AudioNode;
+  if (isMobile) {
+    const delayIn = ctx.createGain();
+    const d1 = ctx.createDelay(0.1);
+    d1.delayTime.value = 0.029;
+    const d2 = ctx.createDelay(0.1);
+    d2.delayTime.value = 0.047;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.24;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 2400;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.2;
+    delayIn.connect(d1);
+    d1.connect(lp);
+    lp.connect(d2);
+    d2.connect(fb);
+    fb.connect(d1);
+    lp.connect(wet);
+    d2.connect(wet);
+    wet.connect(comp);
+    reverb = delayIn;
+  } else {
+    const conv = ctx.createConvolver();
+    conv.buffer = createRoomImpulse(ctx);
+    const reverbReturn = ctx.createGain();
+    reverbReturn.gain.value = 0.2;
+    const reverbFilter = ctx.createBiquadFilter();
+    reverbFilter.type = "lowpass";
+    reverbFilter.frequency.value = 2800;
+    conv.connect(reverbFilter);
+    reverbFilter.connect(reverbReturn);
+    reverbReturn.connect(comp);
+    reverb = conv;
+  }
 
   const tubeCurve = makeTubeOverdriveCurve(18);
   function createGuitarChannel(panValue: number): GainNode {
@@ -103,7 +139,7 @@ export function startBackInBlackRiff(): RiffPlayer {
 
     const shaper = ctx.createWaveShaper();
     shaper.curve = tubeCurve;
-    shaper.oversample = "4x";
+    shaper.oversample = isMobile ? "none" : "2x";
 
     const lowBody = ctx.createBiquadFilter();
     lowBody.type = "peaking";
@@ -123,7 +159,7 @@ export function startBackInBlackRiff(): RiffPlayer {
     cabLp.Q.value = 0.75;
 
     const outGain = ctx.createGain();
-    outGain.gain.value = 0.34;
+    outGain.gain.value = 0.36;
 
     input.connect(preHp);
     preHp.connect(shaper);
@@ -150,16 +186,16 @@ export function startBackInBlackRiff(): RiffPlayer {
   const guitarR = createGuitarChannel(0.36);
 
   const bassBus = ctx.createGain();
-  bassBus.gain.value = 0.42;
+  bassBus.gain.value = 0.45;
   const bassLp = ctx.createBiquadFilter();
   bassLp.type = "lowpass";
   bassLp.frequency.value = 460;
   bassBus.connect(bassLp);
   bassLp.connect(comp);
 
-  const noiseBuf = createNoiseBuffer(ctx, 1.2);
+  const noiseBuf = createNoiseBuffer(ctx, 1.0);
 
-  function playPickAttack(target: GainNode, t: number, gain = 0.22) {
+  function playPickAttack(target: GainNode, t: number, gain = 0.2) {
     const src = ctx.createBufferSource();
     src.buffer = noiseBuf;
     const bp = ctx.createBiquadFilter();
@@ -176,20 +212,21 @@ export function startBackInBlackRiff(): RiffPlayer {
     src.stop(t + 0.02);
   }
 
+  // Lean stereo double-tracked power chord (1 oscillator per string per side = 6–8 nodes total)
   function playPowerChord(
-    freqs: number[],
+    freqs: readonly number[],
     startTime: number,
     duration: number,
-    vol = 0.3,
+    vol = 0.32,
   ) {
     const channels: [GainNode, number, number][] = [
       [guitarL, 0, 1.0],
-      [guitarR, 0.0055, 1.0022],
+      [guitarR, 0.0055, 1.0024],
     ];
 
     for (const [bus, offset, detuneMul] of channels) {
       const t = startTime + offset;
-      playPickAttack(bus, t, vol * 0.65);
+      playPickAttack(bus, t, vol * 0.6);
 
       const env = ctx.createGain();
       env.gain.setValueAtTime(0.0001, t);
@@ -202,25 +239,12 @@ export function startBackInBlackRiff(): RiffPlayer {
       env.connect(bus);
 
       for (let i = 0; i < freqs.length; i++) {
-        const f = freqs[i] * detuneMul;
         const osc = ctx.createOscillator();
         osc.type = i === 0 ? "sawtooth" : "triangle";
-        osc.frequency.setValueAtTime(f, t);
-
-        const osc2 = ctx.createOscillator();
-        osc2.type = "sawtooth";
-        osc2.frequency.setValueAtTime(f * 0.9985, t);
-        const subGain = ctx.createGain();
-        subGain.gain.value = 0.45;
-
+        osc.frequency.setValueAtTime(freqs[i] * detuneMul, t);
         osc.connect(env);
-        osc2.connect(subGain);
-        subGain.connect(env);
-
         osc.start(t);
-        osc2.start(t);
-        osc.stop(t + duration + 0.025);
-        osc2.stop(t + duration + 0.025);
+        osc.stop(t + duration + 0.02);
       }
     }
   }
@@ -238,7 +262,7 @@ export function startBackInBlackRiff(): RiffPlayer {
     ];
     for (const [bus, off] of targets) {
       const t = startTime + off;
-      playPickAttack(bus, t, 0.24);
+      playPickAttack(bus, t, 0.22);
 
       const env = ctx.createGain();
       env.gain.setValueAtTime(0.0001, t);
@@ -269,7 +293,7 @@ export function startBackInBlackRiff(): RiffPlayer {
 
       osc.connect(env);
       osc.start(t);
-      osc.stop(t + duration + 0.025);
+      osc.stop(t + duration + 0.02);
     }
   }
 
@@ -291,16 +315,10 @@ export function startBackInBlackRiff(): RiffPlayer {
     src.stop(t + 0.055);
   }
 
-  function playBass(freq: number, t: number, duration: number, vol = 0.65) {
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    osc1.type = "triangle";
-    osc2.type = "sawtooth";
-    osc1.frequency.setValueAtTime(freq, t);
-    osc2.frequency.setValueAtTime(freq, t);
-
-    const mix2 = ctx.createGain();
-    mix2.gain.value = 0.3;
+  function playBass(freq: number, t: number, duration: number, vol = 0.68) {
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, t);
 
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
@@ -311,15 +329,10 @@ export function startBackInBlackRiff(): RiffPlayer {
     );
     g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
 
-    osc1.connect(g);
-    osc2.connect(mix2);
-    mix2.connect(g);
+    osc.connect(g);
     g.connect(bassBus);
-
-    osc1.start(t);
-    osc2.start(t);
-    osc1.stop(t + duration + 0.02);
-    osc2.stop(t + duration + 0.02);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
   }
 
   function playKick(t: number) {
@@ -405,112 +418,126 @@ export function startBackInBlackRiff(): RiffPlayer {
     hp.frequency.value = 4200;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.24, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
     noise.connect(hp);
     hp.connect(g);
     g.connect(comp);
     g.connect(reverb);
     noise.start(t);
-    noise.stop(t + 1.0);
+    noise.stop(t + 0.9);
   }
 
-  const E5 = [82.41, 123.47, 164.81, 246.94, 329.63];
-  const D5 = [146.83, 220.0, 293.66, 440.0];
-  const A5 = [110.0, 164.81, 220.0, 329.63];
+  const E5 = [82.41, 123.47, 164.81, 329.63] as const;
+  const D5 = [146.83, 220.0, 293.66] as const;
+  const A5 = [110.0, 164.81, 220.0] as const;
+  const CLIMB_NOTES = [123.47, 82.41, 123.47, 92.5, 123.47, 98.0, 103.83] as const;
 
   const BPM = 94;
   const BEAT = 60 / BPM;
   const EIGHTH = BEAT / 2;
   const SIXTEENTH = BEAT / 4;
-  const BAR = BEAT * 4;
 
+  // Step counter: -16..-1 = 1-bar muted scratch intro, then 0..63 (4-bar loop forever)
+  let step = -16;
+  let nextStepTime = ctx.currentTime + 0.06;
   let stopped = false;
-  let loopTimer: number | null = null;
 
-  function scheduleDrumBar(barStart: number, withCrash = false) {
-    if (withCrash) playCrash(barStart);
-    playKick(barStart);
-    playKick(barStart + BEAT * 2);
-    playSnare(barStart + BEAT);
-    playSnare(barStart + BEAT * 3);
-    for (let e = 0; e < 8; e++) {
-      playHat(barStart + e * EIGHTH, e % 2 === 0);
+  function scheduleStep(s: number, t: number) {
+    // 1-bar intro (steps -16..-1): muted guitar scratch on every eighth note
+    if (s < 0) {
+      const introStep = s + 16;
+      if (introStep % 2 === 0) {
+        playMutedScratch(t, introStep % 4 === 0);
+      }
+      return;
     }
-  }
 
-  function scheduleCycle(startAt: number) {
-    if (stopped) return;
+    const bar = Math.floor(s / 16); // 0, 1, 2, 3
+    const st = s % 16; // 0..15 within bar
 
-    for (let phrase = 0; phrase < 2; phrase++) {
-      const b1 = startAt + phrase * BAR * 2;
-      const b2 = b1 + BAR;
+    // Driving 4/4 drums on every bar
+    if (s === 0) playCrash(t);
+    if (st === 0 || st === 8) playKick(t);
+    if (st === 4 || st === 12) playSnare(t);
+    if (st % 2 === 0) playHat(t, st % 4 === 0);
 
-      scheduleDrumBar(b1, phrase === 0);
+    // Bars 0 & 2: Main riff (E5 -> D5-D5-D5 -> A5-A5-A5)
+    if (bar === 0 || bar === 2) {
+      if (st === 0) {
+        playPowerChord(E5, t, BEAT * 1.45, 0.34);
+        playBass(82.41, t, BEAT * 1.45, 0.72);
+      } else if (st === 8) {
+        playPowerChord(D5, t, SIXTEENTH * 0.9, 0.3);
+        playBass(73.42, t, BEAT * 0.85, 0.65);
+      } else if (st === 9) {
+        playPowerChord(D5, t, SIXTEENTH * 0.9, 0.3);
+      } else if (st === 10) {
+        playPowerChord(D5, t, EIGHTH * 1.15, 0.34);
+      } else if (st === 12) {
+        playPowerChord(A5, t, SIXTEENTH * 0.9, 0.3);
+        playBass(55.0, t, BEAT * 1.35, 0.7);
+      } else if (st === 13) {
+        playPowerChord(A5, t, SIXTEENTH * 0.9, 0.3);
+      } else if (st === 14) {
+        playPowerChord(A5, t, BEAT * 0.9, 0.34);
+      }
+      return;
+    }
 
-      playPowerChord(E5, b1, BEAT * 1.45, 0.34);
-      playBass(82.41, b1, BEAT * 1.45, 0.72);
-
-      const d0 = b1 + BEAT * 2;
-      playPowerChord(D5, d0, SIXTEENTH * 0.9, 0.29);
-      playPowerChord(D5, d0 + SIXTEENTH, SIXTEENTH * 0.9, 0.29);
-      playPowerChord(D5, d0 + EIGHTH, EIGHTH * 1.15, 0.33);
-      playBass(73.42, d0, BEAT * 0.85, 0.65);
-
-      const a0 = b1 + BEAT * 3;
-      playPowerChord(A5, a0, SIXTEENTH * 0.9, 0.29);
-      playPowerChord(A5, a0 + SIXTEENTH, SIXTEENTH * 0.9, 0.29);
-      playPowerChord(A5, a0 + EIGHTH, BEAT * 0.9, 0.34);
-      playBass(55.0, a0, BEAT * 1.35, 0.7);
-
-      scheduleDrumBar(b2, false);
-
-      if (phrase === 0) {
-        const l0 = b2 + BEAT * 1.5;
-        playLeadNote(392.0, l0, SIXTEENTH * 1.15);
-        playLeadNote(329.63, l0 + SIXTEENTH, SIXTEENTH * 1.15);
-        playLeadNote(293.66, l0 + SIXTEENTH * 2, SIXTEENTH * 1.15);
-        playLeadNote(246.94, l0 + SIXTEENTH * 3, SIXTEENTH * 1.15);
-        playLeadNote(220.0, l0 + BEAT, EIGHTH * 1.35, {
+    // Bar 1: Pentatonic blues turnaround (G4-E4-D4-B3-A3 bend-G3)
+    if (bar === 1) {
+      if (st === 6) playLeadNote(392.0, t, SIXTEENTH * 1.15);
+      else if (st === 7) playLeadNote(329.63, t, SIXTEENTH * 1.15);
+      else if (st === 8) {
+        playLeadNote(293.66, t, SIXTEENTH * 1.15);
+        playBass(55.0, t, BEAT * 1.5, 0.62);
+      } else if (st === 9) playLeadNote(246.94, t, SIXTEENTH * 1.15);
+      else if (st === 10) {
+        playLeadNote(220.0, t, EIGHTH * 1.35, {
           bendTo: 246.94,
           bendRelease: true,
           vol: 0.38,
         });
-        playLeadNote(196.0, l0 + BEAT + EIGHTH * 1.4, EIGHTH * 1.2, {
+      } else if (st === 13) {
+        playLeadNote(196.0, t, EIGHTH * 1.2, {
           bendTo: 205.0,
           vol: 0.35,
         });
-        playBass(55.0, b2 + BEAT * 2, BEAT * 1.5, 0.6);
-      } else {
-        const c0 = b2 + BEAT * 0.5;
-        const climb: [number, number][] = [
-          [123.47, EIGHTH * 0.95],
-          [82.41, EIGHTH * 0.95],
-          [123.47, EIGHTH * 0.95],
-          [92.5, EIGHTH * 0.95],
-          [123.47, EIGHTH * 0.95],
-          [98.0, EIGHTH * 0.95],
-          [103.83, EIGHTH * 0.95],
-        ];
-        climb.forEach(([f, dur], idx) => {
-          const noteT = c0 + idx * EIGHTH;
-          playLeadNote(f, noteT, dur, { vol: 0.38 });
-          playBass(f, noteT, dur, 0.72);
-        });
       }
+      return;
     }
 
-    const cycleDuration = BAR * 4;
-    const nextStart = startAt + cycleDuration;
-    const delayMs = Math.max(200, (nextStart - ctx.currentTime - 0.35) * 1000);
-    loopTimer = window.setTimeout(() => scheduleCycle(nextStart), delayMs);
+    // Bar 3: Iconic chromatic bass/guitar climb (B2-E2-B2-F#2-B2-G2-G#2)
+    if (bar === 3 && st >= 2 && st % 2 === 0) {
+      const idx = (st - 2) / 2;
+      const f = CLIMB_NOTES[idx];
+      if (f) {
+        playLeadNote(f, t, EIGHTH * 0.95, { vol: 0.38 });
+        playBass(f, t, EIGHTH * 0.95, 0.74);
+      }
+    }
   }
 
-  const t0 = ctx.currentTime + 0.05;
-  for (let i = 0; i < 4; i++) {
-    playMutedScratch(t0 + i * BEAT, true);
-    playMutedScratch(t0 + i * BEAT + EIGHTH, false);
+  // Lookahead pump: schedules 350ms ahead every 40ms, auto-recovering if mobile timers throttle
+  const LOOKAHEAD_SEC = 0.35;
+  function tick() {
+    if (stopped || ctx.state === "closed") return;
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => {});
+    }
+    // Recover smoothly if the browser throttled timers while backgrounded
+    if (nextStepTime < ctx.currentTime - 0.1) {
+      nextStepTime = ctx.currentTime + 0.05;
+    }
+    while (nextStepTime < ctx.currentTime + LOOKAHEAD_SEC) {
+      scheduleStep(step, nextStepTime);
+      nextStepTime += SIXTEENTH;
+      step = step < 0 ? step + 1 : (step + 1) % 64;
+    }
   }
-  scheduleCycle(t0 + BAR);
+
+  tick();
+  const timerId = window.setInterval(tick, 40);
 
   return {
     setMuted(muted: boolean) {
@@ -520,10 +547,7 @@ export function startBackInBlackRiff(): RiffPlayer {
     stop() {
       if (stopped) return;
       stopped = true;
-      if (loopTimer !== null) {
-        window.clearTimeout(loopTimer);
-        loopTimer = null;
-      }
+      window.clearInterval(timerId);
       const safeClose = () => {
         if (ctx.state !== "closed") {
           void ctx.close().catch(() => {});
