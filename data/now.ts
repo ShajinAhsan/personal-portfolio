@@ -1,7 +1,7 @@
 // "What I'm doing right now"
 export const now = {
   label: "Drone stabilization",
-  updated: "October 2026",
+  updated: "December 2026",
   heading: ["Teaching a drone", "to stand still."],
   blurb: "MPU6050 gyro + ESP32, learning flight dynamics one gust at a time.",
   facts: [

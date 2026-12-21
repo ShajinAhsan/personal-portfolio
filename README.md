@@ -7,6 +7,7 @@ Source code for my personal portfolio — **Shajin Ahsan Shuvo**, CSE student at
 ## What's Inside
 
 - **3D Engineering Workbench** — Procedural Three.js desk scene with live displays and a flickering desk lamp, with an SVG fallback for reduced motion or low-power devices.
+- **Skills & Progression** — Interactive IC pinout skills datasheet and Learn → Ship progression skill tree.
 - **3D Drone PID Lab** — Interactive 6-DOF quadcopter stabilization simulation with wind gusts, live telemetry, and toggleable IMU axes.
 - **GoLinux Academy** — Overview of [academy.golinux.app](https://academy.golinux.app), featuring an animated Tux SVG scene.
 - **Selected Work** — Seven project cards pairing write-ups with interactive simulations and live cached Dhaka weather.

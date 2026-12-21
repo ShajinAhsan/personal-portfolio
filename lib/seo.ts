@@ -8,7 +8,7 @@ export const siteName = "Shajin Ahsan Shuvo";
 export const siteDefaultTitle =
   "Shajin Ahsan Shuvo — CSE Student, Linux Systems & Hardware Builder";
 export const siteDescription =
-  "Portfolio of Shajin Ahsan Shuvo, CSE student at CUET and founder of GoLinux & GoLinux Academy. Building Linux WebAssembly VMs, web apps, and ESP32 hardware.";
+  "Portfolio of Shajin Ahsan Shuvo, CSE student at CUET and founder of GoLinux & GoLinux Academy. Building across Linux systems, web software, and embedded hardware.";
 
 export const siteKeywords = [
   "Shajin Ahsan Shuvo",
@@ -21,11 +21,16 @@ export const siteKeywords = [
   "GoLinux Academy",
   "WebAssembly Linux VM",
   "Alpine Linux",
+  "Linux Systems",
   "Next.js Developer",
   "MERN Stack",
+  "Three.js",
+  "Computer Vision",
+  "Autonomous Car",
   "ESP32",
   "Arduino",
   "MPU6050 Drone",
+  "PID Stabilization",
   "Embedded Systems",
   "Software Engineer Bangladesh",
 ] as const;
@@ -75,7 +80,7 @@ const jsonLdGraph = {
         height: 630,
       },
       dateCreated: "2026-01-01",
-      dateModified: "2026-12-13",
+      dateModified: "2026-12-21",
     },
     {
       "@type": "Person",
@@ -132,6 +137,9 @@ const jsonLdGraph = {
         "ESP32",
         "Arduino",
         "Computer Vision",
+        "OpenCV",
+        "YOLO",
+        "Three.js",
         "Flight Control & PID Stabilization",
       ],
       founder: { "@id": academyId },

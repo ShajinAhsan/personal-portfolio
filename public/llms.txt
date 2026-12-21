@@ -1,13 +1,20 @@
 # Shajin Ahsan Shuvo
 
-> Personal portfolio of Shajin Ahsan Shuvo (shajin.me), a Computer Science and Engineering undergraduate at CUET (Chittagong University of Engineering & Technology), systems builder, and founder of GoLinux and GoLinux Academy.
+> Personal portfolio of Shajin Ahsan Shuvo (shajin.me), a Computer Science and Engineering undergraduate at CUET (Chittagong University of Engineering & Technology), systems builder, and founder of GoLinux and GoLinux Academy. Building across Linux systems, web software, and embedded hardware.
 
 ## About
 
 - **Name**: Shajin Ahsan Shuvo
 - **Location**: Chittagong, Bangladesh (from Madarganj, Jamalpur)
 - **Education**: B.Sc. in Computer Science and Engineering, CUET (2026–Present); Higher Secondary Science, BAF Shaheen College Kurmitola (2024–2025)
-- **Focus Areas**: Linux systems, WebAssembly virtualization, full-stack web software (TypeScript, Next.js, React, Node.js, Cloudflare Workers), C/C++, Python, computer vision, and embedded hardware (ESP32, Arduino, MPU6050 flight stabilization)
+- **Focus Areas**: Linux systems, WebAssembly virtualization, full-stack web software (TypeScript, Next.js, React, Node.js, Cloudflare Workers), interactive 3D WebGL/Three.js scenes, C/C++, Python, computer vision (OpenCV, YOLO), and embedded hardware (ESP32, Arduino, MPU6050 flight stabilization)
+
+## Interactive Portfolio Highlights
+
+- **3D Engineering Workbench Hero**: Full-screen procedural Three.js desk scene with glowing Linux workstation, oscilloscope, ESP32 breadboard, multimeter, soldering station, and flickering warm desk lamp.
+- **Skills & Progression**: Interactive IC pinout skills datasheet (SIP/DIP layout) and Learn → Ship circuit skill tree tracking milestones from MERN and Arduino to Browser/Edge systems and Drone PID.
+- **GoLinux Academy Showcase**: Overview of academy.golinux.app paired with an animated SVG Tux shell scene.
+- **3D Drone PID Lab**: Interactive 6-DOF quadcopter stabilization simulation with wind gusts, PID presets, live telemetry traces, and toggleable IMU axes.
 
 ## Flagship Platforms
 
@@ -30,4 +37,6 @@
 - GitHub: https://github.com/shajinahsan
 - LinkedIn: https://www.linkedin.com/in/shajinahsan
 - X / Twitter: https://twitter.com/shajinahsan
-- Email: hello@shajin.me
+- Facebook: https://www.facebook.com/shajinahsans
+- Personal Email: hello@shajin.me
+- Institutional Email: u2504086@student.cuet.ac.bd

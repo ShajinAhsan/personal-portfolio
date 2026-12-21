@@ -86,11 +86,11 @@ export const metadata: Metadata = {
     locale: "en_US",
     images: [
       {
-        url: "/og-image.jpg",
+        url: "/og-image.jpg?v=2",
         width: 1200,
         height: 630,
         type: "image/jpeg",
-        alt: "Shajin Ahsan Shuvo — CSE Student, Linux Systems & Hardware Builder",
+        alt: "Shajin Ahsan Shuvo — Building across Linux systems, web software, and embedded hardware.",
       },
     ],
   },
@@ -102,8 +102,8 @@ export const metadata: Metadata = {
     site: "@shajinahsan",
     images: [
       {
-        url: "/og-image.jpg",
-        alt: "Shajin Ahsan Shuvo — CSE Student, Linux Systems & Hardware Builder",
+        url: "/og-image.jpg?v=2",
+        alt: "Shajin Ahsan Shuvo — Building across Linux systems, web software, and embedded hardware.",
       },
     ],
   },
