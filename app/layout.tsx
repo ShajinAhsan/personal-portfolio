@@ -86,7 +86,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     images: [
       {
-        url: "/og-image.jpg?v=3",
+        url: "/og-image.jpg?v=4",
         width: 1200,
         height: 630,
         type: "image/jpeg",
@@ -102,7 +102,7 @@ export const metadata: Metadata = {
     site: "@shajinahsan",
     images: [
       {
-        url: "/og-image.jpg?v=3",
+        url: "/og-image.jpg?v=4",
         alt: "Shajin Ahsan — 3D Linux and hardware engineering workbench portfolio.",
       },
     ],
