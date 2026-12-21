@@ -7,7 +7,7 @@ import { siteUrl } from "@/lib/site";
 export const siteName = "Shajin Ahsan Shuvo";
 export const siteDefaultTitle = "Shajin Ahsan";
 export const siteDescription =
-  "Portfolio of Shajin Ahsan Shuvo, CUET CSE student and founder of GoLinux & GoLinux Academy. Building Linux systems, web software, and embedded hardware.";
+  "I press buttons, write code, and act surprised when it actually works.";
 
 export const siteKeywords = [
   "Shajin Ahsan Shuvo",
